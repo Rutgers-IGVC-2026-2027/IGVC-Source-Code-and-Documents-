@@ -87,14 +87,17 @@
       "source": "gazebo/igvc_blender_course/CMakeLists.txt",
       "destination": "sim/gazebo/igvc_blender_course/CMakeLists.txt",
       "original_sha256": "235dd40047083e6bd4b00dd321b60b8bfb061b04171f8673dd7c2d8292806e4a",
-      "final_sha256": "d3578d8cd9efe5984b4b5c5bbc4b0a7ab0fd5888084c55ae1078428d490e33e6",
-      "bytes": 1366,
+      "final_sha256": "539965141beacbadc61574cc1fe65a4a31564b6c44225dc00ece237bbeadf9ed",
+      "bytes": 3615,
       "modifications": [
         "Install repository robot/description under package share; also install verifier alongside share resources.",
         "Install shared Python planner, ROS controller executable, saved course metadata and robot parameters.",
         "Install the small standard rosbag navigation logging wrapper.",
         "Install focused ramp launch and physical-model limitations documentation.",
-        "Document retained-course ramp mode and install its recorded results and team log."
+        "Document retained-course ramp mode and install its recorded results and team log.",
+        "Install the 3D LiDAR and timestamped TF verification executable.",
+        "Install the point-cloud obstacle detection executable.",
+        "Build C++ obstacle detection from src/igvc_rl; install native executable, legacy command and parity/integration tests."
       ]
     },
     {
@@ -791,12 +794,15 @@
       "source": "gazebo/igvc_blender_course/package.xml",
       "destination": "sim/gazebo/igvc_blender_course/package.xml",
       "original_sha256": "a1e84711965b32a33638ed063dac31892202ab83c5d597ca18a13253f23d7922",
-      "final_sha256": "0722b8613db46a744111c0d3b9894030cff6b37bff12db7112ad9f9b520986ed",
-      "bytes": 1181,
+      "final_sha256": "4207f810cb9ac3e3d29ad966aebe7aa167e094fd3c2a5d02e49c98b4ecfd414e",
+      "bytes": 1556,
       "modifications": [
         "Declare geometry_msgs and nav_msgs runtime dependencies for robot bridge.",
         "Declare ament_cmake_python, rclpy, std_msgs and system Python planner dependencies.",
-        "Declare ros2bag for standard navigation run recording."
+        "Declare ros2bag for standard navigation run recording.",
+        "Declare tf2_ros, tf2_msgs, sensor_msgs_py and RViz2 for 3D LiDAR visualization and verification.",
+        "Declare visualization_msgs, builtin_interfaces and rcl_interfaces for obstacle markers and parameter descriptors.",
+        "Declare rclcpp/tf2 and C++ message build dependencies, plus pytest test dependencies."
       ]
     },
     {

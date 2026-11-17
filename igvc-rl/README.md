@@ -81,3 +81,12 @@ gain yet; no training defaults or reward rules were changed.
 Opt-in physical ramp crossings are available in both a focused diagnostic corridor
 and the retained seed-6200 procedural course. See [ramp modes and recorded results](sim/gazebo/igvc_blender_course/RAMP.md)
 for launch commands, the verified placement and uncalibrated dynamics limits.
+
+The robot publishes a 32-channel 3D LiDAR cloud on `/lidar/points`. Add `rviz:=true`
+to the robot launch to view it in RViz2. See [3D LiDAR setup and checks](docs/GAZEBO_LIDAR.md).
+
+The robot launch also runs range/height filtering and DBSCAN obstacle detection.
+The detector is a native C++ CPU node, with implementation under `src/igvc_rl`;
+the existing Python launch files and A* controller work with the same ROS topics.
+RViz shows colored clusters, boxes and labels. See
+[obstacle detection commands and parameters](docs/OBSTACLE_DETECTION.md).

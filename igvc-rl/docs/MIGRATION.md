@@ -20,6 +20,18 @@ The October 26 controller integration additionally extends CMakeLists.txt to ins
 the shared Python modules, controller executable, saved course metadata and robot
 parameters, and adds the corresponding ROS/Python dependencies to package.xml.
 
+The 3D LiDAR integration installs a cloud/TF verifier and declares tf2_ros,
+tf2_msgs, sensor_msgs_py and RViz2 dependencies. The current final hashes below
+include these changes and the retained ramp integration.
+
+The obstacle detector adds its executable and visualization_msgs/builtin_interfaces/rcl_interfaces
+dependencies; the final hashes include this perception integration.
+
+The November 6 C++ port builds the detector and DBSCAN from `src/igvc_rl`,
+installs the native executable and legacy command shim, and registers native
+parity and Python/ROS integration tests. Its C++ build dependencies are declared
+in package.xml. The final hashes include this port.
+
 The main course world already had the Ogre2 Sensors system, so it was preserved unchanged. Dynamic robot integration is documented in GAZEBO_ROBOT.md. Runtime remains unverified on this Mac.
 
 ## Imported file hashes
@@ -36,7 +48,7 @@ Each row gives `source → destination`, original SHA256, and migrated final SHA
 | `work/night-20261018/02-blender-repair-1/course/6200_front/render-config.json` → `sim/fixtures/course_6200/render-config.json` | `3427332d780c17805f8e4db631407b10578fb769c85fb4b93a54027c6be85642` | `3427332d780c17805f8e4db631407b10578fb769c85fb4b93a54027c6be85642` |
 | `work/night-20261018/02-blender-repair-1/course/6200_front/source-generate.py` → `sim/fixtures/course_6200/source-generate.py` | `11102eecfe143cf1429298d2eea425f7a56b4f40ce23e5614310be8c6d0a826b` | `11102eecfe143cf1429298d2eea425f7a56b4f40ce23e5614310be8c6d0a826b` |
 | `work/night-20261018/02-blender-repair-1/course/6200_front/source-generate_blender_course.py` → `sim/fixtures/course_6200/source-generate_blender_course.py` | `52e8b2a6e4aa88549541b12804dbe37ffc2b814048feb839d9425f7aa225f781` | `52e8b2a6e4aa88549541b12804dbe37ffc2b814048feb839d9425f7aa225f781` |
-| `gazebo/igvc_blender_course/CMakeLists.txt` → `sim/gazebo/igvc_blender_course/CMakeLists.txt` | `235dd40047083e6bd4b00dd321b60b8bfb061b04171f8673dd7c2d8292806e4a` | `f916e3e4568facfe51cc9e25dbb89650dd90b87fd79022b7f30c2b9000eca9cd` |
+| `gazebo/igvc_blender_course/CMakeLists.txt` → `sim/gazebo/igvc_blender_course/CMakeLists.txt` | `235dd40047083e6bd4b00dd321b60b8bfb061b04171f8673dd7c2d8292806e4a` | `539965141beacbadc61574cc1fe65a4a31564b6c44225dc00ece237bbeadf9ed` |
 | `gazebo/igvc_blender_course/POV.md` → `sim/gazebo/igvc_blender_course/POV.md` | `436d9f844ab3490600f3805ab9a68a748252b23c0e3d094d653ff5473e810224` | `436d9f844ab3490600f3805ab9a68a748252b23c0e3d094d653ff5473e810224` |
 | `gazebo/igvc_blender_course/PROVENANCE.json` → `sim/gazebo/igvc_blender_course/PROVENANCE.json` | `822b226c847694e37e915fe38ff1a908dffa405a159f5eb385a44689ad4040a4` | `822b226c847694e37e915fe38ff1a908dffa405a159f5eb385a44689ad4040a4` |
 | `gazebo/igvc_blender_course/README.md` → `sim/gazebo/igvc_blender_course/README.md` | `3896806f14d033b44b193a6715a08454a3e2a4a33f14f1793157591126e3cc57` | `3896806f14d033b44b193a6715a08454a3e2a4a33f14f1793157591126e3cc57` |
@@ -123,7 +135,7 @@ Each row gives `source → destination`, original SHA256, and migrated final SHA
 | `gazebo/igvc_blender_course/models/igvc_course_6200/meshes/062_Tree_trunk_023_m0.obj` → `sim/gazebo/igvc_blender_course/models/igvc_course_6200/meshes/062_Tree_trunk_023_m0.obj` | `bdde37d42fa32d9eabcc316a54ad30875b17a3480a0a14cb3745853409c42b1b` | `bdde37d42fa32d9eabcc316a54ad30875b17a3480a0a14cb3745853409c42b1b` |
 | `gazebo/igvc_blender_course/models/igvc_course_6200/model.config` → `sim/gazebo/igvc_blender_course/models/igvc_course_6200/model.config` | `889eb34e2afcf3756df834fe14252989d39b61ed1ea14b2171c14a1940232b00` | `889eb34e2afcf3756df834fe14252989d39b61ed1ea14b2171c14a1940232b00` |
 | `gazebo/igvc_blender_course/models/igvc_course_6200/model.sdf` → `sim/gazebo/igvc_blender_course/models/igvc_course_6200/model.sdf` | `21b6e6ae2f7980cba51646ad63e2a14ae919e7a58c0293dbcf667fc17a3bb5dc` | `21b6e6ae2f7980cba51646ad63e2a14ae919e7a58c0293dbcf667fc17a3bb5dc` |
-| `gazebo/igvc_blender_course/package.xml` → `sim/gazebo/igvc_blender_course/package.xml` | `a1e84711965b32a33638ed063dac31892202ab83c5d597ca18a13253f23d7922` | `0722b8613db46a744111c0d3b9894030cff6b37bff12db7112ad9f9b520986ed` |
+| `gazebo/igvc_blender_course/package.xml` → `sim/gazebo/igvc_blender_course/package.xml` | `a1e84711965b32a33638ed063dac31892202ab83c5d597ca18a13253f23d7922` | `4207f810cb9ac3e3d29ad966aebe7aa167e094fd3c2a5d02e49c98b4ecfd414e` |
 | `gazebo/igvc_blender_course/tools/pov_demo.py` → `sim/gazebo/igvc_blender_course/tools/pov_demo.py` | `a7a0a6fd30591dbf9f6b43f53564264163942c72c8d2eb8dda9eb503ea01bfb9` | `a7a0a6fd30591dbf9f6b43f53564264163942c72c8d2eb8dda9eb503ea01bfb9` |
 | `gazebo/igvc_blender_course/tools/verify_camera.py` → `sim/gazebo/igvc_blender_course/tools/verify_camera.py` | `714aa26f68a5974238b3071b95d92b6e7075ac51e8c078c1932f88f92a9aab71` | `714aa26f68a5974238b3071b95d92b6e7075ac51e8c078c1932f88f92a9aab71` |
 | `gazebo/igvc_blender_course/verify_target.sh` → `sim/gazebo/igvc_blender_course/verify_target.sh` | `2ef4c486d76c006df74947e6d78941c410ba534cc24e7ec634c9e8340f1931f2` | `f2c25bd5a62db60a40a3590fe595aeb0bde7b1ee3dcab55cb3b7ecc4bcf5d943` |

@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-06",
+  "status": "PASS",
+  "source_layout": {
+    "root": "src/igvc_rl",
+    "core": "src/igvc_rl/perception/cpp/obstacle_detection.cpp",
+    "header": "src/igvc_rl/perception/cpp/include/igvc_rl/obstacle_detection.hpp",
+    "node": "src/igvc_rl/ros/cpp/obstacle_detector_node.cpp",
+    "legacy_command": "src/igvc_rl/ros/obstacle_detector_compat.py",
+    "cmake_package": "sim/gazebo/igvc_blender_course"
+  },
+  "build": {
+    "configuration": "Release",
+    "language": "C++17",
+    "processing": "CPU",
+    "result": "PASS"
+  },
+  "tests": {
+    "targeted_unique_passed": 97,
+    "broad_regressions_passed": 82,
+    "native_core_parity_cases_included_in_broad": 18,
+    "python_to_cpp_ros_integration_passed": 15,
+    "asan_ubsan_core_parity_cases": 18,
+    "sanitizer_environment": "Host run; sandbox ptrace prevented LeakSanitizer"
+  },
+  "compatibility": {
+    "python_launches": [
+      "robot_sim.launch.py",
+      "obstacles.launch.py"
+    ],
+    "native_executable": "obstacle_detector",
+    "legacy_executable": "obstacle_detector.py",
+    "topics_parameters_qos_timestamps": "preserved",
+    "python_reference": "Numerical and conversion functions retained for regression comparisons; not used by native processing",
+    "height_filter": "Preserved robot-relative base_link threshold"
+  },
+  "live_regression": {
+    "status": "PASS",
+    "date": "2026-11-06",
+    "elapsed_wall_sec": 69.56213529600018,
+    "obstacles": {
+      "status": {
+        "state": "ok",
+        "frame_id": "base_link",
+        "stamp_sec": 1,
+        "filtered_points": 123,
+        "clustered_points": 123,
+        "noise_points": 0,
+        "clusters": 1,
+        "processing_ms": 0.493942
+      },
+      "points_near_first_barrel": 123,
+      "boxes": 1,
+      "rviz_subscriptions": {
+        "/lidar/points": true,
+        "/obstacles/clusters": true,
+        "/obstacles/markers": true
+      }
+    },
+    "navigation_statuses": [
+      "waiting_for_pose",
+      "tracking",
+      "stopping",
+      "goal_reached"
+    ],
+    "cluster_messages_received": 212,
+    "scope": "Native C++ detection plus unchanged Python A* reached goal with Gazebo/RViz. No screenshot inspection."
+  },
+  "limitations": [
+    "No physical hardware test or screenshot inspection.",
+    "One scene's processing_ms is not an end-to-end throughput benchmark.",
+    "Field-relative ground filtering was not introduced by this port."
+  ],
+  "test_processes_stopped": true
+}

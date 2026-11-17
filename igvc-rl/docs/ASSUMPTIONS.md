@@ -22,7 +22,7 @@ competition-rule requirements.
 | Wheel angular limit | 14.25 rad/s | Covers simultaneous max v and yaw rate |
 | Lateral acceleration cap | 0.6 m/s² | Reference speed heuristic |
 | Camera | 640x360 RGB, HFOV 1.371 rad | 1.1 m mount height, downward pitch 0.0934 rad |
-| Planar LiDAR | 0.1–20 m, 10 Hz, 360 degrees | 64 virtual policy rays; Gazebo sensor has 640 rays |
+| LiDAR | 0.1–20 m, requested 10 Hz, 360 degrees | Gazebo: 640×32 samples, -30° to +15° vertical; training: 64 virtual planar policy rays |
 | Integration / control | 0.01 / 0.1 s | No real-time wall-clock requirement |
 | Barrel | radius 0.29 m, height 1.0 m | Physical obstacle |
 | Pothole marking | radius 0.3048 m | Painted 2 ft diameter disc, semantic exclusion |

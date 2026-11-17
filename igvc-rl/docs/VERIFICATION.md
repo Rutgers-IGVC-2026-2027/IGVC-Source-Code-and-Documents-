@@ -1,5 +1,20 @@
 # Verification — 2026-10-19
 
+The November 6 [native C++ obstacle detector](OBSTACLE_DETECTION.md) passed
+97 targeted tests and 18 sanitizer parity cases. A live Gazebo/RViz regression
+with the unchanged Python A* controller reached the goal. Source remains under
+`src/igvc_rl`; [recorded results](verification/obstacles_cpp.json) describe scope.
+
+For the November 4 obstacle detector, see [run/test instructions](OBSTACLE_DETECTION.md)
+and [recorded results](verification/obstacles.json): 65 targeted tests passed,
+and a live flat-course Gazebo/RViz check detected the first barrel and verified
+the cloud/marker subscriptions.
+
+For the restored 3D LiDAR, see [setup and checks](GAZEBO_LIDAR.md) and
+[recorded results](verification/lidar_3d.json). The requested 10 Hz is a sensor
+setting; earlier llvmpipe software-rendered runs received about 3 Hz in simulation
+time. The older results below are retained as historical evidence.
+
 The results below are historical. For the October 26 saved-map ROS controller,
 including a completed dynamic Gazebo route and 41 passing tests across the core,
 asset and ROS checks, see [Gazebo navigation](GAZEBO_NAVIGATION.md#verification-on-october-26-2026)

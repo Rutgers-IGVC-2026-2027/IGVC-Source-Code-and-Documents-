@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "date": "2026-11-04",
+  "elapsed_wall_sec": 4.442474069999662,
+  "latest_status": {
+    "state": "ok",
+    "frame_id": "base_link",
+    "stamp_sec": 0.5,
+    "filtered_points": 120,
+    "clustered_points": 120,
+    "noise_points": 0,
+    "clusters": 1,
+    "processing_ms": 3.957066999646486
+  },
+  "cluster_messages": 3,
+  "cluster_labels": [
+    0
+  ],
+  "points_near_known_barrel": 120,
+  "cluster_min_distance_m": 3.793837547302246,
+  "cluster_max_distance_m": 4.065358638763428,
+  "cluster_min_z_m": -0.17399923503398895,
+  "visible_box_markers": 1,
+  "rviz_subscriptions": {
+    "/lidar/points": true,
+    "/obstacles/clusters": true,
+    "/obstacles/markers": true
+  },
+  "visual_inspection": "RViz startup and display subscriptions checked; no screenshot inspection",
+  "checks": {
+    "colcon_build": "PASS",
+    "targeted_tests_passed": 65,
+    "ros_integration": "PASS: range/height filtering, TF mount, clusters, output timestamps, empty scan clearing and stale clearing with simulation time paused",
+    "rviz": "PASS: process startup and subscriptions to raw cloud, clustered cloud and markers; no screenshot inspection"
+  },
+  "settings": {
+    "target_frame": "base_link",
+    "max_distance_m": 8,
+    "min_distance_m": 0.6,
+    "height_axis": "z",
+    "min_height_m": -0.2,
+    "dbscan_eps_m": 0.35,
+    "dbscan_min_samples": 5,
+    "max_processing_hz": 5
+  },
+  "scope": "Stationary flat-course smoke test of the actual sensor pipeline. The known barrel position is used only by the external verifier, never by the detector. No ramp classifier, semantic classifier, obstacle avoidance integration or sustained performance benchmark.",
+  "test_processes_stopped": true
+}

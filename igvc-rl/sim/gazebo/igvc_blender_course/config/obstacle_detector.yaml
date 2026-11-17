@@ -1,0 +1,22 @@
+obstacle_detector:
+  ros__parameters:
+    input_topic: /lidar/points
+    target_frame: base_link
+    # Gazebo supplies world-to-base rotation at the cloud timestamp.
+    ground_fixed_frame: world
+    ground_base_height_m: 0.30
+    ground_max_grade: 0.25
+    ground_plane_band_m: 0.062
+    # Distances are 3D Euclidean distances from the base_link origin.
+    max_distance_m: 8.0
+    # Suppress close returns from the robot itself. Set 0.0 to disable.
+    min_distance_m: 0.6
+    # ROS/Gazebo is Z-up, Y-left. Use y only for data in a Y-up target frame.
+    height_axis: z
+    # Minimum height for candidate obstacles. Supported ramp points are filtered by local planes.
+    min_height_m: -0.20
+    dbscan_eps_m: 0.35
+    dbscan_min_samples: 5
+    # Process the newest scan only; do not build a backlog on the onboard CPU.
+    max_processing_hz: 5.0
+    stale_timeout_sec: 1.5

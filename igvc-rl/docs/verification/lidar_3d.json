@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-04",
+  "base_commit": "08c8de4",
+  "environment": "Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic; headless simulation",
+  "configuration": {
+    "horizontal_samples": 640,
+    "vertical_samples": 32,
+    "vertical_fov_deg": [
+      -30,
+      15
+    ],
+    "requested_rate_hz": 10,
+    "range_m": [
+      0.1,
+      20
+    ],
+    "topic": "/lidar/points",
+    "type": "sensor_msgs/msg/PointCloud2",
+    "frame_id": "lidar_link"
+  },
+  "checks": {
+    "colcon_build": "PASS",
+    "targeted_tests": {
+      "passed": 46,
+      "groups": [
+        "simulation assets and manifest",
+        "binary point-cloud layout",
+        "robot dynamics",
+        "planning",
+        "geometry",
+        "ramp geometry and generation"
+      ]
+    },
+    "sdf_parser": "PASS; expected gz_frame_id extension warnings",
+    "launch_arguments": "PASS; rviz and existing ramp options available"
+  },
+  "stationary_probes": {
+    "baseline": {
+      "status": "PASS",
+      "topic": "/lidar/points",
+      "messages": 3,
+      "rate_hz_sim_time": 4,
+      "cloud": {
+        "frame_id": "lidar_link",
+        "width": 640,
+        "height": 32,
+        "point_step": 32,
+        "row_step": 20480,
+        "byte_length": 655360,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "ring"
+        ],
+        "finite_points": 13195,
+        "finite_vertical_rows": 32,
+        "xyz_min_m": [
+          -15.026997566223145,
+          -17.623788833618164,
+          -0.7035261988639832
+        ],
+        "xyz_max_m": [
+          14.797168731689453,
+          18.53986358642578,
+          5.039304733276367
+        ],
+        "vertical_extent_m": 5.742830753326416
+      },
+      "timestamped_world_transform": {
+        "stamp_sec": 1,
+        "translation_m": [
+          -0.017429341750569066,
+          1,
+          0.5999998838057904
+        ]
+      },
+      "elapsed_wall_sec": 4.404264875000081
+    },
+    "ramp": {
+      "status": "PASS",
+      "topic": "/lidar/points",
+      "messages": 3,
+      "rate_hz_sim_time": 5,
+      "cloud": {
+        "frame_id": "lidar_link",
+        "width": 640,
+        "height": 32,
+        "point_step": 32,
+        "row_step": 20480,
+        "byte_length": 655360,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "ring"
+        ],
+        "finite_points": 13195,
+        "finite_vertical_rows": 32,
+        "xyz_min_m": [
+          -15.026997566223145,
+          -17.623788833618164,
+          -0.7035261988639832
+        ],
+        "xyz_max_m": [
+          14.797168731689453,
+          18.53986358642578,
+          5.039304733276367
+        ],
+        "vertical_extent_m": 5.742830753326416
+      },
+      "timestamped_world_transform": {
+        "stamp_sec": 0.9,
+        "translation_m": [
+          -0.017429341750569066,
+          1,
+          0.5999998838057904
+        ]
+      },
+      "elapsed_wall_sec": 8.003934250000384
+    }
+  },
+  "scope": [
+    "Fresh cloud and timestamped TF checks in both the baseline and retained-course ramp modes.",
+    "Both launches used gui:=false rviz:=false; no new RViz visual inspection or driven ramp crossing was performed.",
+    "Three-message probes establish publication and transforms; their rates are not sustained throughput benchmarks.",
+    "Test launches were stopped after the probes.",
+    "Prior November 3 RViz/navigation results and software-renderer limitation are described separately in GAZEBO_LIDAR.md."
+  ]
+}

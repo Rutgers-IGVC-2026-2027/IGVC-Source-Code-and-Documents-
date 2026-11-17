@@ -6,9 +6,12 @@
   <maintainer email="maintainer@example.invalid">IGVC project maintainers</maintainer>
   <license>LicenseRef-Project-License-Unspecified</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>eigen</build_depend>
   <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>tf2</depend>
   <exec_depend>rclpy</exec_depend>
-  <exec_depend>std_msgs</exec_depend>
+  <depend>std_msgs</depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-scipy</exec_depend>
   <exec_depend>python3-shapely</exec_depend>
@@ -18,10 +21,19 @@
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>ros_gz_sim</exec_depend>
   <exec_depend>ros_gz_bridge</exec_depend>
-  <exec_depend>sensor_msgs</exec_depend>
-  <exec_depend>geometry_msgs</exec_depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>rosgraph_msgs</exec_depend>
+  <depend>tf2_ros</depend>
+  <exec_depend>tf2_msgs</exec_depend>
+  <exec_depend>sensor_msgs_py</exec_depend>
+  <depend>visualization_msgs</depend>
+  <depend>rcl_interfaces</depend>
+  <exec_depend>builtin_interfaces</exec_depend>
+  <exec_depend>rviz2</exec_depend>
   <exec_depend>ros2bag</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>
