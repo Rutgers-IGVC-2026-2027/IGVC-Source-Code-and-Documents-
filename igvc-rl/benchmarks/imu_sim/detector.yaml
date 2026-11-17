@@ -1,0 +1,16 @@
+obstacle_detector:
+  ros__parameters:
+    input_topic: /cloud_registered_body
+    target_frame: body
+    ground_fixed_frame: camera_init
+    ground_base_height_m: 0.30
+    ground_max_grade: 0.25
+    ground_plane_band_m: 0.062
+    max_distance_m: 8.0
+    min_distance_m: 0.6
+    height_axis: z
+    min_height_m: -0.20
+    dbscan_eps_m: 0.35
+    dbscan_min_samples: 5
+    max_processing_hz: 100.0
+    stale_timeout_sec: 1.5
