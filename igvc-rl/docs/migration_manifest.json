@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_root": "/Users/joeroche/Developer/igvc-procedural",
+  "source_root": "igvc-procedural",
   "source_git_head": "2bc0343716e5cc5353e0df0e3259825fd5ab95f9",
   "source_state": "Hashes reflect working-tree bytes; HEAD alone is not source provenance.",
   "license_status": "Unresolved: no top-level LICENSE found; source package declares LicenseRef-Project-License-Unspecified. No license grant invented.",
@@ -104,9 +104,11 @@
       "source": "gazebo/igvc_blender_course/POV.md",
       "destination": "sim/gazebo/igvc_blender_course/POV.md",
       "original_sha256": "436d9f844ab3490600f3805ab9a68a748252b23c0e3d094d653ff5473e810224",
-      "final_sha256": "436d9f844ab3490600f3805ab9a68a748252b23c0e3d094d653ff5473e810224",
+      "final_sha256": "790ccbd4a60044e638fb4123812c3e7c8c1b781cb80b140239365f84016cb459",
       "bytes": 6071,
-      "modifications": []
+      "modifications": [
+        "Clarified historical paths in the original procedural checkout."
+      ]
     },
     {
       "source": "gazebo/igvc_blender_course/PROVENANCE.json",
@@ -120,10 +122,11 @@
       "source": "gazebo/igvc_blender_course/README.md",
       "destination": "sim/gazebo/igvc_blender_course/README.md",
       "original_sha256": "3896806f14d033b44b193a6715a08454a3e2a4a33f14f1793157591126e3cc57",
-      "final_sha256": "b13a4e7d262cdd0ab70a69f5e6fe14f9843f268509725b83d4263398f6247801",
+      "final_sha256": "e24311060f092e7bc73baf287d068116c455a6914bd32d16f898011a3c1d28d5",
       "bytes": 5746,
       "modifications": [
-        "Document retained-course ramp mode and install its recorded results and team log."
+        "Document retained-course ramp mode and install its recorded results and team log.",
+        "Clarified historical paths in the original procedural checkout."
       ]
     },
     {

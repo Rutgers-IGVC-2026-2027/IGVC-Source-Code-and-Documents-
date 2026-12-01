@@ -13,3 +13,6 @@ astar_controller:
     goal_tolerance: 0.20
     goal_stop_speed: 0.05
     max_tracking_error: 0.5
+    lateral_acceleration: 0.6  # m/s²
+    pivot_heading_error: 0.8  # radians
+    goal_approach_time: 0.8  # seconds

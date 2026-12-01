@@ -3,13 +3,14 @@
 import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
-from shapely.geometry import MultiPoint, Point, Polygon
+from shapely.geometry import Point
 from shapely.ops import unary_union
 
 from igvc_rl.contracts import OBSERVATION_SIZE
 from igvc_rl.course import CourseSpec
 from igvc_rl.planning import Costmap, ReferenceTrajectory, astar
 from igvc_rl.robot import RobotParameters, VehicleDynamics
+from igvc_rl.robot.footprint import swept_footprint, world_corners
 from igvc_rl.sim.raycast import PlanarRaycaster
 
 
@@ -130,8 +131,7 @@ class IGVCNavEnv(gym.Env):
         return observation, self._info(False, False, None)
 
     def _world_corners(self, pose):
-        c, s = np.cos(pose[2]), np.sin(pose[2])
-        return self._corners @ np.array([[c, s], [-s, c]]) + pose[:2]
+        return world_corners(self._corners, pose)
 
     def _collision(self, pose, previous_pose=None):
         radius = self.parameters.circumscribed_radius
@@ -143,19 +143,7 @@ class IGVCNavEnv(gym.Env):
                 2
             ):
                 return False
-        corners = self._world_corners(pose)
-        footprint = Polygon(corners)
-        if previous_pose is not None:
-            # Convex hull covers translations; buffer covers curved corner arcs during rotation.
-            from igvc_rl.contracts import wrap_angle
-
-            angle = abs(wrap_angle(pose[2] - previous_pose[2]))
-            corners = np.vstack([corners, self._world_corners(previous_pose)])
-            distance = np.linalg.norm(pose[:2] - previous_pose[:2])
-            center_sagitta = distance * np.tan(angle / 4) / 2
-            footprint = MultiPoint(corners).convex_hull.buffer(
-                radius * (1 - np.cos(angle / 2)) + center_sagitta + 1e-7
-            )
+        footprint = swept_footprint(self._corners, pose, previous_pose)
         return not self.course.lane_polygon.covers(footprint) or self._obstacle_union.intersects(
             footprint
         )
@@ -185,10 +173,7 @@ class IGVCNavEnv(gym.Env):
         progress, cross_track = self.trajectory.project(self.state.pose[:2], last_s=self.progress)
         _, heading_error, _ = self.trajectory.sample_lookahead(self.state.pose)
         v_ref = float(self.trajectory.sample(progress)[3])
-        in_goal = (
-            not collision
-            and self.course.goal_region.covers(Point(*self.state.pose[:2]))
-        )
+        in_goal = not collision and self.course.goal_region.covers(Point(*self.state.pose[:2]))
         if in_goal:
             success = True
             speed_factor = float(np.clip(1.0 - max(0.0, abs(self.state.v) - 0.2) / 0.4, 0.0, 1.0))
@@ -210,7 +195,7 @@ class IGVCNavEnv(gym.Env):
                 0.05
                 + 0.5 * (cross_track / 0.5) ** 2
                 + 0.1 * (1 - np.cos(heading_error))
-                + 0.1 * ((self.state.v - v_ref) / 1.5) ** 2
+                + 0.1 * ((self.state.v - v_ref) / self.parameters.max_forward_speed) ** 2
             )
             - 0.02 * float(np.sum((action - self.previous_action) ** 2))
             + goal_bonus
@@ -271,7 +256,9 @@ class IGVCNavEnv(gym.Env):
             remaining_distance=float(max(0.0, self.trajectory.s[-1] - self.progress)),
             elapsed_time=float(self.elapsed),
             path_length=float(self.path_length),
-            cross_track_error=float(self.trajectory.project(self.state.pose[:2])[1]),
+            cross_track_error=float(
+                self.trajectory.project(self.state.pose[:2], last_s=self.progress)[1]
+            ),
             pose=self.state.pose.copy(),
             odometry_pose=self.dynamics.odometry.pose.copy(),
         )

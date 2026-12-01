@@ -1,25 +1,22 @@
 # IGVC RL navigation
 
-## Team source checkout on the NUC
+## Team checkout and generated files
 
-Current full source: `~/igvc-rl`. Use `main` for the integrated version.
-This includes the Python navigation stack, Gazebo robot/course and ramp support.
-Keep the repository layout together: the Gazebo package builds against `src/`,
-`configs/`, `robot/` and the matching course fixture in this repository.
+The team checkout is `~/IGVC-Source-Code-and-Documents-/igvc-rl` on the NUC. Keep the sibling `src`, `configs`, `robot`, and course fixtures together when building. Run the commands below from that directory.
+
+Build, install, log, virtual environment, recording, and compiled outputs stay out of source commits. Required Wavefront `.obj` meshes and deliberate small reference figures are source assets. Review staged files before pushing; ignore rules do not remove already tracked files.
+
+## Simulation
+
+Build from the `igvc-rl` directory containing `pyproject.toml`. The Gazebo package uses the sibling `src`, `configs`, `robot` and course fixtures.
 
 ```sh
-cd ~/igvc-rl
 source /opt/ros/jazzy/setup.bash
 colcon build --base-paths sim/gazebo/igvc_blender_course
 source install/setup.bash
 ```
 
-Follow `docs/GAZEBO_NAVIGATION.md` and
-`sim/gazebo/igvc_blender_course/RAMP.md` for simulation commands.
-`build/`, `install/`, `log/`, virtual environments, recordings and compiled outputs
-are excluded by `.gitignore`. Required Wavefront `.obj` meshes and small tracked
-reference figures remain source assets. Review staged files before pushing;
-`.gitignore` does not remove files already tracked by a destination repository.
+The [observed-ground-history controller](observed_ground_history/README.md) navigates from camera, LiDAR, wheel odometry, IMU and GPS observations. The [saved-map baseline](docs/GAZEBO_NAVIGATION.md) runs A* and pure pursuit against prior course geometry. The [four-planner benchmark](observed_ground_history/experiment/BENCHMARK.md) documents the native smoke results and unresolved qualification gaps.
 
 A standalone Python navigation stack with procedural courses, conservative ground-truth
 planning, delayed skid-steer dynamics, a Gymnasium simulator, PPO training, and a matched

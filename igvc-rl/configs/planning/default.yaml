@@ -1,5 +1,5 @@
 resolution: 0.05
-footprint_radius: 0.5825
+# Costmap derives its default radius from the robot footprint.
 safety_margin: 0.10
 lateral_acceleration: 0.6
 acceleration: 0.8

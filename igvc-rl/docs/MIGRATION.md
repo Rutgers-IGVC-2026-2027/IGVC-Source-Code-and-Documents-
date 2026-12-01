@@ -1,6 +1,6 @@
 # Course asset migration
 
-Source root: `/Users/joeroche/Developer/igvc-procedural` (read only). Files were copied from working-tree bytes, not reconstructed from Git HEAD. The JSON manifest records the observed source HEAD and both byte hashes per file. Destination paths are repository-relative; source paths below are relative to that source root.
+Source root: the `igvc-procedural` checkout (read only). Files were copied from working-tree bytes, not reconstructed from Git HEAD. The JSON manifest records the observed source HEAD and both byte hashes per file. Destination paths are repository-relative; source paths below are relative to that source root.
 
 Entire `gazebo/igvc_blender_course` was migrated to `sim/gazebo/igvc_blender_course`, including meshes, worlds, config, tools, provenance, runtime fixes and historical verification. `scripts/export_blender_gazebo.py` and `scripts/fix_gazebo_obj_normals.py` moved to `sim/blender`. Four JSON fixtures and both `source-generate*.py` helpers were copied from `work/night-20261018/02-blender-repair-1/course/6200_front` to `sim/fixtures/course_6200`. Images, scene.blend and unrelated source helpers were intentionally excluded.
 
@@ -49,9 +49,9 @@ Each row gives `source → destination`, original SHA256, and migrated final SHA
 | `work/night-20261018/02-blender-repair-1/course/6200_front/source-generate.py` → `sim/fixtures/course_6200/source-generate.py` | `11102eecfe143cf1429298d2eea425f7a56b4f40ce23e5614310be8c6d0a826b` | `11102eecfe143cf1429298d2eea425f7a56b4f40ce23e5614310be8c6d0a826b` |
 | `work/night-20261018/02-blender-repair-1/course/6200_front/source-generate_blender_course.py` → `sim/fixtures/course_6200/source-generate_blender_course.py` | `52e8b2a6e4aa88549541b12804dbe37ffc2b814048feb839d9425f7aa225f781` | `52e8b2a6e4aa88549541b12804dbe37ffc2b814048feb839d9425f7aa225f781` |
 | `gazebo/igvc_blender_course/CMakeLists.txt` → `sim/gazebo/igvc_blender_course/CMakeLists.txt` | `235dd40047083e6bd4b00dd321b60b8bfb061b04171f8673dd7c2d8292806e4a` | `539965141beacbadc61574cc1fe65a4a31564b6c44225dc00ece237bbeadf9ed` |
-| `gazebo/igvc_blender_course/POV.md` → `sim/gazebo/igvc_blender_course/POV.md` | `436d9f844ab3490600f3805ab9a68a748252b23c0e3d094d653ff5473e810224` | `436d9f844ab3490600f3805ab9a68a748252b23c0e3d094d653ff5473e810224` |
+| `gazebo/igvc_blender_course/POV.md` → `sim/gazebo/igvc_blender_course/POV.md` | `436d9f844ab3490600f3805ab9a68a748252b23c0e3d094d653ff5473e810224` | `790ccbd4a60044e638fb4123812c3e7c8c1b781cb80b140239365f84016cb459` |
 | `gazebo/igvc_blender_course/PROVENANCE.json` → `sim/gazebo/igvc_blender_course/PROVENANCE.json` | `822b226c847694e37e915fe38ff1a908dffa405a159f5eb385a44689ad4040a4` | `822b226c847694e37e915fe38ff1a908dffa405a159f5eb385a44689ad4040a4` |
-| `gazebo/igvc_blender_course/README.md` → `sim/gazebo/igvc_blender_course/README.md` | `3896806f14d033b44b193a6715a08454a3e2a4a33f14f1793157591126e3cc57` | `3896806f14d033b44b193a6715a08454a3e2a4a33f14f1793157591126e3cc57` |
+| `gazebo/igvc_blender_course/README.md` → `sim/gazebo/igvc_blender_course/README.md` | `3896806f14d033b44b193a6715a08454a3e2a4a33f14f1793157591126e3cc57` | `e24311060f092e7bc73baf287d068116c455a6914bd32d16f898011a3c1d28d5` |
 | `gazebo/igvc_blender_course/RUNTIME_FIXES.json` → `sim/gazebo/igvc_blender_course/RUNTIME_FIXES.json` | `e0c9c94df6fbfe5160be5b4a60ae96ba28bac7bbd08459e9e947330655a2c41b` | `e0c9c94df6fbfe5160be5b4a60ae96ba28bac7bbd08459e9e947330655a2c41b` |
 | `gazebo/igvc_blender_course/RUNTIME_VERIFICATION.json` → `sim/gazebo/igvc_blender_course/RUNTIME_VERIFICATION.json` | `555585d5ba2dd0c7b280e8931b227c3d13b8c030d7b4102f60d8b48df7d9c5f6` | `555585d5ba2dd0c7b280e8931b227c3d13b8c030d7b4102f60d8b48df7d9c5f6` |
 | `gazebo/igvc_blender_course/VERIFICATION.json` → `sim/gazebo/igvc_blender_course/VERIFICATION.json` | `4ba7f878d476c9b56ea8e7078913f642b4ba23881f395ffebc277715497e8ef8` | `4ba7f878d476c9b56ea8e7078913f642b4ba23881f395ffebc277715497e8ef8` |

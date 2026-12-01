@@ -1,6 +1,8 @@
 import array
 import numpy as np
 import pytest
+
+pytest.importorskip("sensor_msgs.msg")
 from sensor_msgs.msg import PointCloud2,PointField
 from igvc_rl.ros.dual_lidar import decode_xyz,union_in_front_frame
 

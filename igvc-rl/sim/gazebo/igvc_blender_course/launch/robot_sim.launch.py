@@ -189,17 +189,17 @@ def _launch(context):
         robot_file = share / "config/provisional_skid_steer.yaml"
         if not robot_file.is_file():
             robot_file = share.parents[2] / "configs/robot/provisional_skid_steer.yaml"
+        overrides = {"course_file": str(course_file), "robot_file": str(robot_file)}
+        requested_speed = LaunchConfiguration("max_speed").perform(context)
+        if requested_speed:
+            overrides["max_speed"] = float(requested_speed)
         controller = Node(
             package="igvc_blender_course",
             executable="astar_controller.py",
             name="astar_controller",
             parameters=[
                 str(share / "config/astar_controller.yaml"),
-                {
-                    "course_file": str(course_file),
-                    "robot_file": str(robot_file),
-                    "max_speed": float(LaunchConfiguration("max_speed").perform(context)),
-                },
+                overrides,
             ],
             output="screen",
         )
@@ -244,9 +244,14 @@ def generate_launch_description():
                 default_value="false",
                 description="Run the saved-map A* and pure-pursuit controller",
             ),
-            DeclareLaunchArgument("max_speed", default_value="0.6"),
             DeclareLaunchArgument(
-                "obstacles", default_value="true",
+                "max_speed",
+                default_value="",
+                description="Override the controller YAML speed (m/s)",
+            ),
+            DeclareLaunchArgument(
+                "obstacles",
+                default_value="true",
                 description="Detect distance/height-filtered LiDAR obstacle clusters",
             ),
             DeclareLaunchArgument(

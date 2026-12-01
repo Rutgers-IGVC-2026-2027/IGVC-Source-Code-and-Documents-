@@ -1,16 +1,13 @@
 # Run saved-map A* navigation in Gazebo
 
-The ROS 2 node loads the seed-6200 lane and obstacle geometry from a JSON file,
-builds an inflated costmap, plans A*, and tracks the smoothed reference with pure
-pursuit. No LiDAR or camera input is used to build the map. The default maximum
-speed is 0.6 m/s. This controller drives the dynamic four-wheel Gazebo robot.
+The controller plans on the saved seed-6200 geometry and tracks the path using simulator world-pose odometry. Both launch entry points read the [controller YAML](../sim/gazebo/igvc_blender_course/config/astar_controller.yaml). An explicit `max_speed:=` argument overrides its speed target. The robot model limits achievable speed.
 
 ## Install and build
 
 On Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic:
 
 ```bash
-cd ~/igvc-rl
+# Run from the directory containing pyproject.toml
 source /opt/ros/jazzy/setup.bash
 sudo apt install ros-jazzy-ros-gz ros-jazzy-ament-cmake-python \
   python3-colcon-common-extensions python3-numpy python3-scipy \
@@ -45,7 +42,7 @@ To run against an already launched **updated** dynamic robot, start it with
 `navigation:=false`, then use a second terminal with the same environment:
 
 ```bash
-cd ~/igvc-rl
+# Run from the directory containing pyproject.toml
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 export ROS_DOMAIN_ID=87

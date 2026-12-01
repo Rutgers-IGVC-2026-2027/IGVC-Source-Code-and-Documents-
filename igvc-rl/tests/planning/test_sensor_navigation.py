@@ -285,7 +285,7 @@ def test_path_connector_validation_invalidates_trajectory():
 
 def test_ros_node_regression_stamps_rotations_and_clock_reset():
     """Verify ROS node rejects nonidentity map rotations, future/stale stamps, duplicate stamps, and handles clock reset."""
-    import rclpy
+    rclpy = pytest.importorskip("rclpy")
     from nav_msgs.msg import OccupancyGrid, Odometry
     from geometry_msgs.msg import PoseStamped
     from igvc_rl.ros.sensor_controller import SensorController
@@ -404,7 +404,7 @@ def test_map_recovery_honors_min_replan_interval():
 
 def test_ros_node_goal_frame_validation_and_telemetry_in_stop_states():
     """Verify goal frame validation, empty path publishing, and telemetry emission during stop/dropout."""
-    import rclpy
+    rclpy = pytest.importorskip("rclpy")
     import json
     from nav_msgs.msg import OccupancyGrid, Odometry
     from geometry_msgs.msg import PoseStamped

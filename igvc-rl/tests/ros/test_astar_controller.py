@@ -96,9 +96,34 @@ def test_publishes_path_drives_and_stops_at_goal(system):
     wait(lambda: bool(paths) and any(c.linear.x > 0 for c in commands), start)
     assert paths[0].header.frame_id == "world"
     assert len(paths[0].poses) > 2
-    goal = np.r_[node.follower.course.goal_center, start[2]]
+    trajectory = node.follower.trajectory
+    for point, heading in zip(trajectory.points[1::7], trajectory.headings[1::7]):
+        pose = np.r_[point, heading]
+        if (
+            np.linalg.norm(pose[:2] - node.follower.course.goal_center)
+            <= node.follower.goal_tolerance
+        ):
+            break
+        wait(
+            lambda: (
+                node.follower.previous_pose is not None
+                and np.allclose(node.follower.previous_pose, pose, rtol=0.0, atol=1e-12)
+            ),
+            pose,
+            speed=0.3,
+        )
+    goal = np.r_[node.follower.course.goal_center, trajectory.headings[-1]]
     wait(lambda: node.status == "stopping", goal, speed=0.3)
     wait(lambda: node.status == "goal_reached", goal)
+    wait(lambda: commands[-1].linear.x == commands[-1].angular.z == 0)
+
+
+def test_pose_jump_through_obstacles_stops(system):
+    node, commands, _, wait = system
+    start = node.follower.course.start_pose
+    wait(lambda: any(c.linear.x > 0 for c in commands), start)
+    goal = np.r_[node.follower.course.goal_center, start[2]]
+    wait(lambda: node.status == "blocked", goal)
     wait(lambda: commands[-1].linear.x == commands[-1].angular.z == 0)
 
 

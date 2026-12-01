@@ -3,11 +3,12 @@
 from dataclasses import dataclass
 
 import numpy as np
-from shapely.geometry import Point, Polygon
+from shapely.geometry import Point
 from shapely.ops import unary_union
 
 from igvc_rl.contracts import wrap_angle
 from igvc_rl.robot import RobotParameters
+from igvc_rl.robot.footprint import swept_footprint
 
 from .astar import astar
 from .costmap import Costmap
@@ -34,6 +35,9 @@ class AStarFollower:
         goal_tolerance=0.20,
         goal_stop_speed=0.05,
         max_tracking_error=0.5,
+        lateral_acceleration=0.6,
+        pivot_heading_error=0.8,
+        goal_approach_time=0.8,
     ):
         limits = [
             max_speed,
@@ -42,6 +46,9 @@ class AStarFollower:
             goal_tolerance,
             goal_stop_speed,
             max_tracking_error,
+            lateral_acceleration,
+            pivot_heading_error,
+            goal_approach_time,
         ]
         if not np.isfinite(limits).all() or min(limits) <= 0:
             raise ValueError("Controller limits must be finite and positive")
@@ -50,6 +57,9 @@ class AStarFollower:
         self.course = course
         self.parameters = parameters or RobotParameters()
         self.max_speed = min(max_speed, self.parameters.max_forward_speed)
+        self.lateral_acceleration = lateral_acceleration
+        self.pivot_heading_error = pivot_heading_error
+        self.goal_approach_time = goal_approach_time
         self.lookahead = lookahead
         self.goal_tolerance = goal_tolerance
         self.goal_stop_speed = goal_stop_speed
@@ -79,9 +89,8 @@ class AStarFollower:
         self.progress = 0.0
         self.status = "waiting_for_pose"
 
-    def footprint_clear(self, pose):
-        c, s = np.cos(pose[2]), np.sin(pose[2])
-        footprint = Polygon(self.corners @ np.array([[c, s], [-s, c]]) + pose[:2])
+    def footprint_clear(self, pose, previous_pose=None):
+        footprint = swept_footprint(self.corners, pose, previous_pose)
         return self.course.lane_polygon.covers(footprint) and not self.obstacles.intersects(
             footprint
         )
@@ -96,10 +105,12 @@ class AStarFollower:
             max_speed=self.max_speed,
             acceleration=self.parameters.max_acceleration,
             braking=self.parameters.max_braking,
+            lateral_acceleration=self.lateral_acceleration,
         )
         if not self.costmap.verify_path(self.trajectory.points):
             raise ValueError("Reference trajectory failed collision verification")
         self.progress = 0.0
+        self.previous_pose = None
         self.status = "tracking"
         return self.trajectory
 
@@ -111,10 +122,13 @@ class AStarFollower:
             return TrackingCommand(0.0, 0.0, self.status)
         if self.trajectory is None:
             return TrackingCommand(0.0, 0.0, "waiting_for_pose")
-        if not self.footprint_clear(pose):
+        clear = self.footprint_clear(pose, self.previous_pose)
+        self.previous_pose = pose.copy()
+        if not clear:
             self.status = "blocked"
             return TrackingCommand(0.0, 0.0, self.status)
-        if np.linalg.norm(pose[:2] - self.course.goal_center) <= self.goal_tolerance:
+        goal_distance = float(np.linalg.norm(pose[:2] - self.course.goal_center))
+        if goal_distance <= self.goal_tolerance:
             self.status = "goal_reached" if abs(speed) <= self.goal_stop_speed else "stopping"
             return TrackingCommand(0.0, 0.0, self.status)
 
@@ -131,7 +145,7 @@ class AStarFollower:
         heading_error = wrap_angle(np.arctan2(delta[1], delta[0]) - pose[2])
         self.status = "tracking"
         # Align in place when the path is behind the robot.
-        if body_x <= 0 or abs(heading_error) > 0.8:
+        if body_x <= 0 or abs(heading_error) > self.pivot_heading_error:
             angular = np.clip(
                 2 * heading_error, -self.parameters.max_yaw_rate, self.parameters.max_yaw_rate
             )
@@ -141,9 +155,16 @@ class AStarFollower:
         # otherwise strand a vehicle just outside the goal tolerance.
         preview_s = self.progress + min(0.25, remaining / 2)
         speed_ref = float(trajectory.sample(preview_s)[3])
-        linear = min(self.max_speed, speed_ref, np.sqrt(0.6 / (abs(curvature) + 1e-4)))
+        # A lateral overshoot can project onto the zero-speed endpoint
+        # while the chassis is still outside the goal disk.
+        if remaining <= 1e-9:
+            remaining = goal_distance
+            speed_ref = np.sqrt(2 * self.parameters.max_braking * remaining)
+        linear = min(
+            self.max_speed, speed_ref, np.sqrt(self.lateral_acceleration / (abs(curvature) + 1e-4))
+        )
         # Approach the goal center smoothly, accounting for actuator response.
-        linear = min(linear, remaining / 0.8)
+        linear = min(linear, remaining / self.goal_approach_time)
         linear *= max(0.1, np.cos(heading_error))
         angular = linear * curvature
         if abs(angular) > self.parameters.max_yaw_rate:

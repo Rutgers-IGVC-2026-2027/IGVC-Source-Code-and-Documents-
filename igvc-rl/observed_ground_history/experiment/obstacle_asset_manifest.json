@@ -1,0 +1,171 @@
+{
+  "origin": "Original procedural project paint textures; UV-only derivations of authorized existing baseline visual meshes. No new third-party photographs or geometry.",
+  "texture_colors_srgb": {
+    "orange": [
+      220,
+      85,
+      18
+    ],
+    "white": [
+      214,
+      213,
+      203
+    ],
+    "brown": [
+      116,
+      77,
+      46
+    ],
+    "green": [
+      54,
+      94,
+      66
+    ],
+    "black": [
+      42,
+      43,
+      41
+    ]
+  },
+  "meshes": [
+    {
+      "part": "body",
+      "source": "drum-body.obj",
+      "baseline_id": "photo-sized-payload",
+      "source_sha256": "71578efe073dd747420804bccb4aa187259419385063fd6b38f2e627f9a7adfe",
+      "uv_corners": 4992,
+      "source_vertices": 1088,
+      "faces": 1664
+    },
+    {
+      "part": "bands",
+      "source": "drum-bands.obj",
+      "baseline_id": "photo-sized-payload",
+      "source_sha256": "427cbe467ae302b5c9a111062abb29fe9ea98cf2b352d44a961d28d372d36921",
+      "uv_corners": 768,
+      "source_vertices": 1088,
+      "faces": 256
+    },
+    {
+      "part": "rims",
+      "source": "drum-rims.obj",
+      "baseline_id": "photo-sized-payload",
+      "source_sha256": "d80cb78b5205f534b3ceb5dc5c66cf78075085ee89b78f182faa658ef5d54526",
+      "uv_corners": 756,
+      "source_vertices": 1088,
+      "faces": 252
+    }
+  ],
+  "files": [
+    {
+      "file": "bands-clean.png",
+      "bytes": 156477,
+      "sha256": "fd0b8a3171c3579ee76b1b1d2c200d013e75ddb8f142cecbee1e78064a01b5a8"
+    },
+    {
+      "file": "bands-used.png",
+      "bytes": 160674,
+      "sha256": "eba3bd29077d91656358854bff1396e3250fe940c6e0b3f6238b30b150547491"
+    },
+    {
+      "file": "bands-weathered.png",
+      "bytes": 162682,
+      "sha256": "80e1f08dfe695d2b66085b15113f255127033ff60e3b2af63859c9cf0d164b28"
+    },
+    {
+      "file": "black-clean.png",
+      "bytes": 162877,
+      "sha256": "3e860990ca24c667a56a6eb897fa5ed4e1d5f2205e13e63998afc8ce005b1a42"
+    },
+    {
+      "file": "black-used.png",
+      "bytes": 167410,
+      "sha256": "c36061414d7d85dec2e9a5c30a9477be0738ce52b2f8bddcf9b253b0de85c5fe"
+    },
+    {
+      "file": "black-weathered.png",
+      "bytes": 168293,
+      "sha256": "9973b8d8f050bbf55ae2874dc63bf6547ae0d2b9d6a392c9f202c9930128974e"
+    },
+    {
+      "file": "brown-clean.png",
+      "bytes": 172469,
+      "sha256": "ec0e3efede118d0d29487600df2108521a1630f0c464eab542ee17060cf4ca40"
+    },
+    {
+      "file": "brown-used.png",
+      "bytes": 171568,
+      "sha256": "cabb0da90074319923d7fd18a7b37f53f01bb8ab5b82b65a3fce673beea3c522"
+    },
+    {
+      "file": "brown-weathered.png",
+      "bytes": 170825,
+      "sha256": "38469db3173e34b84c87d48c92d6df5001b6dd177c0ac7e31b942525c787a5bb"
+    },
+    {
+      "file": "drum-bands-uv.obj",
+      "bytes": 77205,
+      "sha256": "8add2a42f38b0d6f01eed9e36d23c224f57fdb928a9e5f09fdd47251ed881416"
+    },
+    {
+      "file": "drum-body-uv.obj",
+      "bytes": 306883,
+      "sha256": "3a41a831a6155c6bd90b8a47b33cb03a07a47d69c340f674eea9e5e7a49b8837"
+    },
+    {
+      "file": "drum-rims-uv.obj",
+      "bytes": 72404,
+      "sha256": "a85283f349391b204e3ae52ab3ec36945e1381c07cf79d3d31f50a28963e6b54"
+    },
+    {
+      "file": "green-clean.png",
+      "bytes": 171461,
+      "sha256": "69fc602f936bbad463561c519b76173442cbdf64416bc3067ff33c7a9e488acb"
+    },
+    {
+      "file": "green-used.png",
+      "bytes": 172016,
+      "sha256": "90a084de70969afcfd16a05ec97a2d74341d8b0049cf5a49661f20d5407115d9"
+    },
+    {
+      "file": "green-weathered.png",
+      "bytes": 171203,
+      "sha256": "1549049812cd748b32c24ccb30c36c9681ffd0cd854f1c24fe4128776d0b513d"
+    },
+    {
+      "file": "orange-clean.png",
+      "bytes": 172167,
+      "sha256": "ffa5f3efb4b82eef7bea2df45a94267058770b6b72833a02e940d632889f1a0f"
+    },
+    {
+      "file": "orange-used.png",
+      "bytes": 172737,
+      "sha256": "18e849b9b662897b77feabfb2ed7e99067adddabde4e433413b449dec1f6829e"
+    },
+    {
+      "file": "orange-weathered.png",
+      "bytes": 171884,
+      "sha256": "843ad8a6434c9547abdd2d830570e915c1d7463618533a7cc05c6cc88f9c18ab"
+    },
+    {
+      "file": "rims.png",
+      "bytes": 150927,
+      "sha256": "c8f08318a9f74f6fa5d01a1d83bb0a87ae75a868fca5376a4cb5d177a67e0188"
+    },
+    {
+      "file": "white-clean.png",
+      "bytes": 166653,
+      "sha256": "6d1dbaf9e08af03293583ca25c5ffca1a9d749e6a0f54aaec4940889b9a7a117"
+    },
+    {
+      "file": "white-used.png",
+      "bytes": 169480,
+      "sha256": "6aa8f05fdf0cd6090f34b405f30038c48408c966f36de12bf2b3f384d4813c15"
+    },
+    {
+      "file": "white-weathered.png",
+      "bytes": 169816,
+      "sha256": "a6f578b63bedb8b9f77aa23e2123f4b29865d4d286db58f9e64b4753b8b5bf84"
+    }
+  ]
+}

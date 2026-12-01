@@ -6,7 +6,10 @@ from igvc_rl.robot import RobotParameters
 
 
 class PurePursuitController:
-    def __init__(self, parameters=None, lookahead=0.9):
+    def __init__(self, parameters=None, lookahead=0.9, *, lateral_acceleration=0.6):
+        if not np.isfinite(lateral_acceleration) or lateral_acceleration <= 0:
+            raise ValueError("lateral_acceleration must be finite and positive")
+        self.lateral_acceleration = lateral_acceleration
         self.parameters = parameters or RobotParameters()
         self.lookahead = lookahead
 
@@ -17,7 +20,9 @@ class PurePursuitController:
         distances = np.linalg.norm(waypoints[:, :2], axis=1)
         target = waypoints[int(np.argmin(abs(distances - self.lookahead)))]
         curvature = 2 * target[1] / max(float(np.sum(target[:2] ** 2)), 0.05)
-        v = min(float(waypoints[0, 3]), np.sqrt(0.6 / (abs(curvature) + 1e-4)))
+        v = min(
+            float(waypoints[0, 3]), np.sqrt(self.lateral_acceleration / (abs(curvature) + 1e-4))
+        )
         remaining = max(0.0, float(observation[107]))
         # Brake early for the .15 s motor lag and .05 s actuator delay.
         v = min(v, max(0.0, (remaining - 0.14) / 0.8))

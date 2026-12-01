@@ -6,6 +6,8 @@ import numpy as np
 import shapely
 from scipy.ndimage import distance_transform_edt
 
+from igvc_rl.robot import RobotParameters
+
 
 @dataclass
 class Costmap:
@@ -17,7 +19,9 @@ class Costmap:
     obstacle_distance: np.ndarray
 
     @classmethod
-    def from_course(cls, course, resolution=0.05, footprint_radius=0.5825, safety_margin=0.10):
+    def from_course(cls, course, resolution=0.05, footprint_radius=None, safety_margin=0.10):
+        if footprint_radius is None:
+            footprint_radius = RobotParameters().circumscribed_radius
         if resolution <= 0 or footprint_radius < 0 or safety_margin < 0:
             raise ValueError("Invalid costmap dimensions")
         x0, y0, x1, y1 = course.bounds

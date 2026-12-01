@@ -1,0 +1,102 @@
+{
+  "repo": "jizhang-cmu/autonomy_stack_mecanum_wheel_platform",
+  "pin": "183de8c8a9ad3e5b2a52b198109c6ee81de4f953",
+  "files": [
+    {
+      "path": "src/base_autonomy/local_planner/CMakeLists.txt",
+      "git_blob": "d6ec73c11da4e13a25446655c54ba876e7c7f8aa",
+      "size": 1514,
+      "sha256": "ac9a73e44de667c579dcdcf32fe43dfa95b2ae7b2318dddb3edb65d6d69f4285"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/config/omniDir.yaml",
+      "git_blob": "6b9de9c9b91668772d244cd785c07444eee95fb9",
+      "size": 226,
+      "sha256": "933292a0f2102097204857d1af94b839e698d1625c0f97248ad8a0c5813790ec"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/config/standard.yaml",
+      "git_blob": "91eee015a8b800cc228600ab118cc65023a8ab43",
+      "size": 232,
+      "sha256": "0a4e30772162e94ac593558bca3d874786d927f8c24298e786ad7e9dce1d575d"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/launch/local_planner.launch",
+      "git_blob": "f78de3e8a59e8d39cefd47fec9b317f70b4795d3",
+      "size": 5159,
+      "sha256": "234c9b9723d233778db74bc517d477748a472aa5a0374642148ea83e9af4af39"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/package.xml",
+      "git_blob": "68c0cc5e3ca3919167b579c2175794e561ea0177",
+      "size": 785,
+      "sha256": "6440b1d0e37015061be03049426362283a85d284e60023b95104dec18d651ead"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/paths/correspondences.txt",
+      "git_blob": "f5958bb0280c122a8f94896e0f2a74565e11fd49",
+      "size": 25914568,
+      "sha256": "8d2e1b6a628608dc167c8b3326b9c8478569d93a68b31b1a602406c34cb5a47e"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/paths/pathList.ply",
+      "git_blob": "627af3daad16b9f149bb104fb3a342ea58cfa014",
+      "size": 11537,
+      "sha256": "115bd9b0f8e950779b327ea20438deac2cb7b0967cade33da40c4552a28aaf7b"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/paths/path_generator.m",
+      "git_blob": "ed003e5f041fb35e1c640cdf9d838fe78685fab9",
+      "size": 4736,
+      "sha256": "48327670da207559b29e5b97a45fe08c7d8cb79af65a38e570a0c22cd90c8a2c"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/paths/paths.ply",
+      "git_blob": "f12092f619df48d1e7ae2225a8a97e3d6caec216",
+      "size": 3423218,
+      "sha256": "262ad9308e269454a50f45baa2e7030d86ed88c32db73c679cee4973cd70a991"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/paths/startPaths.ply",
+      "git_blob": "4a27c28b6acea8c4bab532c16bc8f262bd10de11",
+      "size": 20927,
+      "sha256": "5be6026aa9a2eb028d0a5829638304a95b2674265efacb35975363d740b0318a"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/src/localPlanner.cpp",
+      "git_blob": "5d482ac750d7fe857c3478a4faf06c2e7ac33757",
+      "size": 41804,
+      "sha256": "0a40709a8cff7d55dd120a1bfdaf4988808c0c08ceee8a4f52ebb19bc78938d3"
+    },
+    {
+      "path": "src/base_autonomy/local_planner/src/pathFollower.cpp",
+      "git_blob": "2949e8e41e502a390c4f0bf2125a9162632a58b9",
+      "size": 18514,
+      "sha256": "a3e89ac2ec1fc51c5d6b63c6a47158e1d33c9cdd2a6cccdaf1b1b82c68f7bd84"
+    },
+    {
+      "path": "src/base_autonomy/terrain_analysis/CMakeLists.txt",
+      "git_blob": "fb53f0cbe5108f3ce924a7616ff625be7ffe768c",
+      "size": 1249,
+      "sha256": "ed5f8d705cfde976e242c545211a7dce37d4f579b225b3c9ce212602f21f9da6"
+    },
+    {
+      "path": "src/base_autonomy/terrain_analysis/launch/terrain_analysis.launch",
+      "git_blob": "73add8426c3a5ff4c5002aa773f391f0f57abf35",
+      "size": 1825,
+      "sha256": "e7f2b6c76fc8ef1c5f9c20ca2e837028675cc639c79f348e7917ce97896d0027"
+    },
+    {
+      "path": "src/base_autonomy/terrain_analysis/package.xml",
+      "git_blob": "04184d73577c39fdb00b63becf88236feb4c4272",
+      "size": 765,
+      "sha256": "69cc515424c30557335b59fc90ecaf140668b5e9bf338106a8d253a3243d3262"
+    },
+    {
+      "path": "src/base_autonomy/terrain_analysis/src/terrainAnalysis.cpp",
+      "git_blob": "4226f601566404f1dc0857fcc581c24f1b91fc59",
+      "size": 29395,
+      "sha256": "46af9054b5f932c9fe4226cf1b9d218becfea4bc0ad7f1bd342846ebed131426"
+    }
+  ]
+}

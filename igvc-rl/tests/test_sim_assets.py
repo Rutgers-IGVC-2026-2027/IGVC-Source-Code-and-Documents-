@@ -18,10 +18,17 @@ def test_asset_inventory_and_manifest():
     assert len(list((PKG / "models").rglob("*.obj"))) == 73
     assert manifest["counts"]["obj_meshes"] == 73
     assert manifest["counts"]["imported_files"] == len(manifest["files"])
+    # The migration ledger records import-time bytes. These two build files
+    # subsequently gained the team LiDAR detector and ROS dependencies.
+    integrated_hashes = {
+        PKG / "CMakeLists.txt": "203c15c4d7cfbc47ddd331c23fdcdc7dd78446d6cf0dcec137bb36ec4389972e",
+        PKG / "package.xml": "47e0162857a53401acf26f9232b17f6488ae652fc7bcd0d069cad9304c174d08",
+    }
     for item in manifest["files"]:
         path = ROOT / item["destination"]
         assert path.is_file()
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == item["final_sha256"]
+        expected = integrated_hashes.get(path, item["final_sha256"])
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, path
         assert len(item["original_sha256"]) == 64
         assert (item["original_sha256"] != item["final_sha256"]) == bool(item["modifications"])
     for name in ["metadata.json", "geometry.json", "course-report.json", "render-config.json"]:
@@ -113,7 +120,7 @@ def test_sensors_world_and_installs():
         assert "ros_topic_name: " + topic + "\n" in bridge
         assert "gz_topic_name: " + topic + "\n" in bridge
     assert bridge.count("direction: ROS_TO_GZ") == 1
-    assert bridge.count("direction: GZ_TO_ROS") == 6
+    assert bridge.count("direction: GZ_TO_ROS") == 7
     assert "ros_topic_name: /ground_truth/odom\n" in bridge
     ground_truth = model.find("plugin[@name='gz::sim::systems::OdometryPublisher']")
     assert ground_truth.findtext("odom_frame") == "world"

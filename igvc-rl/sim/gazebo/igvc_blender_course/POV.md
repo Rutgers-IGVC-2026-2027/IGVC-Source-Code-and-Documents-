@@ -2,8 +2,7 @@
 
 Prepared by the SOL CLI worker in an isolated package copy and reviewed by the
 primary agent. Built and opened on the NUC in a separate workspace on October
-19, 2026 at 20:52 EDT. See [the runtime report](../../docs/GAZEBO_VEHICLE_POV_20261019.md)
-for build, camera-probe, motion and source-hash evidence. The existing
+19, 2026 at 20:52 EDT. The original runtime report is archived in the procedural source repository. The existing
 course-only launch, world, bridge and model files are unchanged.
 
 This mode adds a static visual camera cart with an RGB camera at 1.100000024 m,
@@ -125,6 +124,6 @@ painted visual markings, not physical depressions. No perception code or
 training is involved. The image GUI and camera following the moving static
 model still require a Harmonic 8.15 runtime check on the NUC.
 
-The bounded NUC verification and source diff are recorded in
+In the original `igvc-procedural` checkout, the bounded NUC verification and source diff are archived under
 `docs/GAZEBO_VEHICLE_POV_20261019.md` and
 `work/vehicle-pov-20261019/delivery/`.

@@ -1,0 +1,89 @@
+--- a/local_planner/CMakeLists.txt
++++ b/local_planner/CMakeLists.txt
+@@ -27,16 +27,12 @@
+ find_package(message_filters REQUIRED)
+ find_package(pcl_conversions REQUIRED)
+ find_package(pcl_ros REQUIRED)
+-find_package(serial REQUIRED)
+ 
+ add_executable(localPlanner src/localPlanner.cpp)
+-add_executable(pathFollower src/pathFollower.cpp)
+ ament_target_dependencies(localPlanner rclcpp std_msgs sensor_msgs nav_msgs geometry_msgs tf2 tf2_ros tf2_geometry_msgs message_filters pcl_ros pcl_conversions)
+-ament_target_dependencies(pathFollower rclcpp std_msgs sensor_msgs nav_msgs geometry_msgs tf2 tf2_ros tf2_geometry_msgs message_filters pcl_ros pcl_conversions serial)
+ 
+ install(TARGETS
+   localPlanner
+-  pathFollower
+   DESTINATION lib/${PROJECT_NAME})
+ 
+ install(
+--- a/local_planner/package.xml
++++ b/local_planner/package.xml
+@@ -18,7 +18,6 @@
+   <depend>tf2_geometry_msgs</depend>
+   <depend>message_filters</depend>
+   <depend>pcl_conversions</depend>
+-  <depend>serial</depend>
+ 
+   <test_depend>ament_lint_auto</test_depend>
+   <test_depend>ament_lint_common</test_depend>
+--- a/local_planner/src/localPlanner.cpp
++++ b/local_planner/src/localPlanner.cpp
+@@ -20,7 +20,7 @@
+ #include <geometry_msgs/msg/twist_stamped.hpp>
+ #include <geometry_msgs/msg/point_stamped.hpp>
+ #include <geometry_msgs/msg/polygon_stamped.hpp>
+-#include <sensor_msgs/msg/imu.h>
++#include <sensor_msgs/msg/imu.hpp>
+ 
+ #include "tf2/transform_datatypes.h"
+ #include "tf2_ros/transform_broadcaster.h"
+@@ -689,6 +689,7 @@
+ 
+   rclcpp::Rate rate(100);
+   bool status = rclcpp::ok();
++  try {
+   while (status) {
+     rclcpp::spin_some(nh);
+ 
+@@ -1105,5 +1106,10 @@
+     rate.sleep();
+   }
+ 
++  } catch (const rclcpp::exceptions::RCLError&) {
++    // TEMP (Jazzy shutdown compatibility): suppress context errors only after ROS shutdown.
++    if (rclcpp::ok()) throw;
++  }
++
+   return 0;
+ }
+--- a/terrain_analysis/src/terrainAnalysis.cpp
++++ b/terrain_analysis/src/terrainAnalysis.cpp
+@@ -311,6 +311,7 @@
+ 
+   rclcpp::Rate rate(100);
+   bool status = rclcpp::ok();
++  try {
+   while (status) {
+     rclcpp::spin_some(nh);
+     if (newlaserCloud) {
+@@ -697,7 +698,7 @@
+       sensor_msgs::msg::PointCloud2 terrainCloud2;
+       pcl::toROSMsg(*terrainCloudElev, terrainCloud2);
+       terrainCloud2.header.stamp = rclcpp::Time(static_cast<uint64_t>(laserCloudTime * 1e9));
+-      terrainCloud2.header.frame_id = "map";
++      terrainCloud2.header.frame_id = "odom";
+       pubLaserCloud->publish(terrainCloud2);
+     }
+ 
+@@ -706,5 +707,10 @@
+     rate.sleep();
+   }
+ 
++  } catch (const rclcpp::exceptions::RCLError&) {
++    // TEMP (Jazzy shutdown compatibility): suppress context errors only after ROS shutdown.
++    if (rclcpp::ok()) throw;
++  }
++
+   return 0;
+ }

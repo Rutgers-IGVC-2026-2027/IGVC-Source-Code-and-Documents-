@@ -2,6 +2,8 @@
 import time
 import numpy as np
 import pytest
+
+pytest.importorskip("rclpy")
 import rclpy
 from rclpy.context import Context
 from rclpy.executors import SingleThreadedExecutor

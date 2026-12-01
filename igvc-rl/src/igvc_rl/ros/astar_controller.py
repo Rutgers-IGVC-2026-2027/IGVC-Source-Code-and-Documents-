@@ -55,6 +55,9 @@ class AStarController(Node):
             "goal_tolerance": 0.20,
             "goal_stop_speed": 0.05,
             "max_tracking_error": 0.5,
+            "lateral_acceleration": 0.6,
+            "pivot_heading_error": 0.8,
+            "goal_approach_time": 0.8,
         }
         for name, value in defaults.items():
             self.declare_parameter(name, value)
@@ -84,6 +87,9 @@ class AStarController(Node):
                     "goal_tolerance",
                     "goal_stop_speed",
                     "max_tracking_error",
+                    "lateral_acceleration",
+                    "pivot_heading_error",
+                    "goal_approach_time",
                 )
             },
         )

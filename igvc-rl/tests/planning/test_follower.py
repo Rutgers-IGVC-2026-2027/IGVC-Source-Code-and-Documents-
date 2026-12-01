@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 from scipy.spatial import cKDTree
+from shapely.geometry import Point
 
 from igvc_rl.course import CourseSpec
 from igvc_rl.planning import NoPathError
@@ -120,3 +121,38 @@ def test_aligns_with_course_from_opposite_heading():
     command = follower.command(pose)
     assert command.linear == 0
     assert abs(command.angular) > 0
+
+
+def test_recovers_lateral_offset_projected_onto_endpoint():
+    course = CourseSpec.load_course_6200()
+    follower = AStarFollower(course)
+    trajectory = follower.plan(course.start_pose)
+    tangent = trajectory.points[-1] - trajectory.points[-2]
+    tangent /= np.linalg.norm(tangent)
+    normal = np.array([-tangent[1], tangent[0]])
+    xy = course.goal_center + 0.22 * normal + 0.01 * tangent
+    heading = np.arctan2(*(course.goal_center - xy)[::-1])
+    follower.progress = trajectory.s[-1]
+    command = follower.command(np.r_[xy, heading], 0.0)
+    assert command.status == "tracking"
+    assert 0 < command.linear <= follower.max_speed
+
+
+def test_command_blocks_sweep_between_clear_poses_and_replan_resets_history():
+    course = CourseSpec.from_procedural(1, amplitude=0, include_obstacles=False)
+    follower = AStarFollower(course)
+    trajectory = follower.plan(course.start_pose)
+    start = trajectory.sample(1.0)
+    end = trajectory.sample(3.0)
+    yaw = np.arctan2(end[1] - start[1], end[0] - start[0])
+    a, b = np.r_[start[:2], yaw], np.r_[end[:2], yaw]
+    # Isolate the collision check from the planner with an obstacle introduced
+    # after planning, halfway between two individually clear measurements.
+    follower.obstacles = Point((a[:2] + b[:2]) / 2).buffer(0.01)
+    assert follower.footprint_clear(a) and follower.footprint_clear(b)
+    assert follower.command(a).status == "tracking"
+    command = follower.command(b)
+    assert command.status == "blocked"
+    assert command.linear == command.angular == 0
+    follower.plan(a)
+    assert follower.command(a).status == "tracking"

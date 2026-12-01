@@ -339,7 +339,7 @@ def test_empty_and_nan_handling():
 # -----------------------------------------------------------------------------
 
 def test_sensor_terrain_node_callbacks_and_telemetry():
-    import rclpy
+    rclpy = pytest.importorskip("rclpy")
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import PointCloud2, PointField
     from std_msgs.msg import Header
@@ -425,7 +425,7 @@ def test_sensor_terrain_node_callbacks_and_telemetry():
 
 
 def test_sensor_terrain_node_empty_scan_publishes_all_unknown():
-    import rclpy
+    rclpy = pytest.importorskip("rclpy")
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import PointCloud2, PointField
     from std_msgs.msg import Header
@@ -484,7 +484,7 @@ def test_sensor_terrain_node_empty_scan_publishes_all_unknown():
 
 
 def test_sensor_terrain_node_wrong_frame_and_malformed_rejected():
-    import rclpy
+    rclpy = pytest.importorskip("rclpy")
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import PointCloud2, PointField
     from std_msgs.msg import Header

@@ -103,8 +103,8 @@ license; this package does not invent a redistribution license.
 Remaining known issues include OBJ material warnings, the failed NVIDIA driver
 smoke, incomplete full independent package review, fresh-export reproducibility,
 and broader collision/performance checks. Rendering worked; no specific GPU
-acceleration claim follows. The repository's `docs/TODO_20261019.md` tracks these
-items. Existing exported archives remain dated snapshots of their packaged bytes.
+acceleration claim follows. The original `igvc-procedural` checkout recorded these items in
+`docs/TODO_20261019.md`. Existing exported archives remain dated snapshots of their packaged bytes.
 
 ## Opt-in vehicle POV
 

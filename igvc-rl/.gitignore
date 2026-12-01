@@ -42,3 +42,9 @@ htmlcov/
 *.mcap
 /source.tar.gz
 /*-source.tar
+
+# Private working notes
+local_notes/
+
+# Agent operating instructions stay local.
+AGENTS.md

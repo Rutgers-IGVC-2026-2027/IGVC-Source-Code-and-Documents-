@@ -1,8 +1,6 @@
 # Navigation architecture
 
-This repository implements navigation against privileged ground truth. Course geometry,
-reference planning, actuation, policy inputs and evaluation share SI units and explicit
-coordinate frames. Perception research remains in the source project.
+The saved-map A* and planar learning baselines use privileged course geometry. Distances, speeds and angles use SI units.
 
 ## Modules and simulation hierarchy
 
@@ -141,7 +139,7 @@ Each step uses signed projected progress `delta_s` and actual simulated time `dt
 ```
 2*delta_s - dt*(.05 + .5*(cross_track/.5)**2
                  + .1*(1-cos(heading_error))
-                 + .1*((v-reference_speed)/1.5)**2)
+                 + .1*((v-reference_speed)/max_forward_speed)**2)
 - .02*sum((action-previous_action)**2)
 + 100*success - 100*collision
 ```
