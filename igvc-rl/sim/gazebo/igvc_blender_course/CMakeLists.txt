@@ -38,6 +38,10 @@ install(PROGRAMS tools/astar_controller.py DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS tools/verify_lidar.py DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS "${ROBOT_SOURCE_DIR}/ros/obstacle_detector_compat.py"
   DESTINATION lib/${PROJECT_NAME} RENAME obstacle_detector.py)
+install(PROGRAMS "${ROBOT_SOURCE_DIR}/ros/white_line_detector.py"
+  DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS "${ROBOT_SOURCE_DIR}/ros/verify_navigation_view.py"
+  DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS tools/log_navigation.sh DESTINATION lib/${PROJECT_NAME})
 install(FILES ../../fixtures/course_6200/metadata.json
   DESTINATION share/${PROJECT_NAME}/courses RENAME course_6200.json)
@@ -61,5 +65,15 @@ if(BUILD_TESTING)
     ENV "IGVC_OBSTACLE_EXECUTABLE=${CMAKE_CURRENT_BINARY_DIR}/obstacle_detector"
     APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/../../../src"
     TIMEOUT 90)
+  ament_add_pytest_test(white_line_geometry
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/perception/test_white_lines.py"
+    APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/../../../src")
+  ament_add_pytest_test(white_line_ros_integration
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/ros/test_white_line_detector.py"
+    APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/../../../src"
+    TIMEOUT 30)
+  ament_add_pytest_test(visualization_description
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../tests/ros/test_visualization_description.py"
+    APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/../../../src")
 endif()
 ament_package()

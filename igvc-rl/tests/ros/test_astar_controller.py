@@ -118,6 +118,18 @@ def test_publishes_path_drives_and_stops_at_goal(system):
     wait(lambda: commands[-1].linear.x == commands[-1].angular.z == 0)
 
 
+def test_plan_refresh_restores_view_without_replanning(system):
+    node, _, paths, wait = system
+    start = node.follower.course.start_pose
+    wait(lambda: bool(paths), start)
+    trajectory = node.follower.trajectory
+    original = paths[-1]
+    count = len(paths)
+    wait(lambda: len(paths) > count, start, timeout=3)
+    assert paths[-1] == original
+    assert node.follower.trajectory is trajectory
+
+
 def test_pose_jump_through_obstacles_stops(system):
     node, commands, _, wait = system
     start = node.follower.course.start_pose

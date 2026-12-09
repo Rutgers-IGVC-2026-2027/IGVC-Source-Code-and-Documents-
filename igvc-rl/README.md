@@ -87,3 +87,10 @@ The detector is a native C++ CPU node, with implementation under `src/igvc_rl`;
 the existing Python launch files and A* controller work with the same ROS topics.
 RViz shows colored clusters, boxes and labels. See
 [obstacle detection commands and parameters](docs/OBSTACLE_DETECTION.md).
+
+For clusters, boxes, inclined ground, camera-derived white points, the robot model
+and its planned path in one RViz view, see [combined navigation visualization](docs/RVIZ_NAVIGATION.md).
+Launch with `navigation:=true rviz:=true`; add `ramp:=true ramp_mode:=course`
+to include a ramp while preserving the retained course obstacles and paint.
+Gazebo's GUI opens by default. If launched with `gui:=false`, attach its GUI
+from another sourced terminal using `gz sim -g` with the same `GZ_PARTITION`.

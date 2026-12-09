@@ -16,9 +16,10 @@ from rclpy.context import Context
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.parameter import Parameter
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from geometry_msgs.msg import PoseStamped, Twist
 from nav_msgs.msg import OccupancyGrid, Odometry
+from nav_msgs.msg import Path as PathMessage
 from rosgraph_msgs.msg import Clock
 from igvc_rl.ros.sensor_controller import SensorController
 from igvc_rl.planning.sensor_navigation import SensorCostmap, SensorFollower, compute_stopping_distance
@@ -103,7 +104,9 @@ class Harness:
         self.odom_pub.publish(self.odom(speed=speed))
         self.spin(0.03)
         self.map_pub.publish(self.grid())
-        self.spin(0.09)
+        # Planning and DDS delivery share an executor; wait for the actual
+        # command within the existing bound instead of assuming a 90 ms slice.
+        self.wait_for(lambda: any(cmd.linear.x > 0 for cmd in self.commands))
         assert self.node.failure is None
         assert self.node.follower.costmap is not None
         assert self.node.follower.trajectory is not None
@@ -149,6 +152,19 @@ def test_valid_fresh_map_actual_command_and_goal_update(ros):
     ros.spin()
     assert np.allclose(ros.node.follower.goal, [1.0, 1.0])
     assert ros.node.follower.trajectory is not old
+
+
+def test_path_refresh_retains_empty_path_after_invalidation(ros):
+    ros.start()
+    received = []
+    ros.io.create_subscription(PathMessage, "/sensor_controller/path", received.append,
+                               QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+    ros.wait_for(lambda: any(message.poses for message in received))
+    ros.map_pub.publish(ros.grid(fill=-1))
+    ros.wait_for(lambda: received and not received[-1].poses)
+    received.clear()
+    ros.spin(1.1)
+    assert received and all(not message.poses for message in received)
 
 
 def test_unknown_snapshot_replaces_free_and_stops(ros):

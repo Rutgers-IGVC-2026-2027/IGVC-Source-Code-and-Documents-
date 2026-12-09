@@ -120,6 +120,7 @@ class SensorController(Node):
         self.command_publisher = self.create_publisher(Twist, str(values["cmd_vel_topic"]), 1)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.path_publisher = self.create_publisher(PathMessage, "~/path", latched)
+        self.path_message = None
         self.status_publisher = self.create_publisher(String, "~/status", latched)
         self.telemetry_publisher = self.create_publisher(String, "~/telemetry", 10)
 
@@ -136,6 +137,7 @@ class SensorController(Node):
         self.last_sim_time_ns: Optional[int] = None
         self.last_sim_time_advancement_mono: float = time.monotonic()
         self.failure: Optional[str] = None
+        self.create_timer(1.0, self._refresh_path, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self.status: str = "waiting_for_inputs"
 
         # Telemetry durations
@@ -194,12 +196,18 @@ class SensorController(Node):
         twist = Twist()
         self.command_publisher.publish(twist)
 
+    def _refresh_path(self):
+        """Restore RViz geometry after its clock/display resets, including clears."""
+        if self.path_message is not None:
+            self.path_publisher.publish(self.path_message)
+
     def _publish_empty_path(self):
         """Publish empty PathMessage on path invalidation."""
         path_msg = PathMessage()
         path_msg.header.frame_id = self.world_frame
         path_msg.header.stamp = self.get_clock().now().to_msg()
         path_msg.poses = []
+        self.path_message = path_msg
         self.path_publisher.publish(path_msg)
 
     def _publish_path(self):
@@ -219,6 +227,7 @@ class SensorController(Node):
             pose_stamped.pose.orientation.z = math.sin(float(yaw) / 2.0)
             pose_stamped.pose.orientation.w = math.cos(float(yaw) / 2.0)
             path_msg.poses.append(pose_stamped)
+        self.path_message = path_msg
         self.path_publisher.publish(path_msg)
 
     def _handle_fault(self, reason: str):
@@ -235,6 +244,7 @@ class SensorController(Node):
         # Single-thread executor: clear permissions before the new time is set.
         # Defer clock-stamped publications until outside the clock callback.
         self._clock_reset_pending = True
+        self.path_message = None
         self.pose = None
         self.follower.costmap = None
         self.follower.trajectory = None

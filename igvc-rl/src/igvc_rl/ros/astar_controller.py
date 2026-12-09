@@ -96,6 +96,7 @@ class AStarController(Node):
         self.command_publisher = self.create_publisher(Twist, values["cmd_vel_topic"], 1)
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.path_publisher = self.create_publisher(PathMessage, "~/path", latched)
+        self.path_message = None
         self.status_publisher = self.create_publisher(String, "~/status", latched)
         self.pose = None
         self.speed = 0.0
@@ -108,6 +109,8 @@ class AStarController(Node):
         )
         # A steady timer also sends stop commands if /clock or Gazebo stops publishing.
         self.create_timer(1.0 / rate, self._control, clock=Clock(clock_type=ClockType.STEADY_TIME))
+        # RViz clears display geometry when its simulation clock initializes/reset.
+        self.create_timer(1.0, self._refresh_path, clock=Clock(clock_type=ClockType.STEADY_TIME))
         self._set_status("waiting_for_pose")
         self.get_logger().info(
             f"Loaded saved course: {values['course_file']}; pose: {values['pose_topic']}"
@@ -122,6 +125,10 @@ class AStarController(Node):
     def stop(self):
         if self.context.ok():
             self.command_publisher.publish(Twist())
+
+    def _refresh_path(self):
+        if self.path_message is not None:
+            self.path_publisher.publish(self.path_message)
 
     def _odometry(self, message):
         if self.failure:
@@ -155,6 +162,7 @@ class AStarController(Node):
                     item.pose.orientation.z = math.sin(float(yaw) / 2)
                     item.pose.orientation.w = math.cos(float(yaw) / 2)
                     path.poses.append(item)
+                self.path_message = path
                 self.path_publisher.publish(path)
                 self.get_logger().info(
                     f"A* planned {trajectory.s[-1]:.2f} m through saved geometry"

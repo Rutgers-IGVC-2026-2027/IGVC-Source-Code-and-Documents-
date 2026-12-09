@@ -1,0 +1,19 @@
+white_line_detector:
+  ros__parameters:
+    image_topic: /camera/image
+    camera_info_topic: /camera/camera_info
+    lidar_topic: /lidar/points
+    output_topic: /boundaries/points
+    fixed_frame: world
+    optical_frame: camera_optical_frame
+    min_distance_m: 0.5
+    max_distance_m: 8.0
+    max_sensor_skew_sec: 0.15
+    stale_timeout_sec: 1.0
+    max_processing_hz: 5.0
+    min_value: 170
+    max_saturation: 65
+    min_component_pixels: 30
+    min_elongation: 3.0
+    pixel_radius: 2
+    voxel_size_m: 0.04

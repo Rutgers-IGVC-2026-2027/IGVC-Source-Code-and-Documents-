@@ -21,8 +21,8 @@ def test_asset_inventory_and_manifest():
     # The migration ledger records import-time bytes. These two build files
     # subsequently gained the team LiDAR detector and ROS dependencies.
     integrated_hashes = {
-        PKG / "CMakeLists.txt": "203c15c4d7cfbc47ddd331c23fdcdc7dd78446d6cf0dcec137bb36ec4389972e",
-        PKG / "package.xml": "47e0162857a53401acf26f9232b17f6488ae652fc7bcd0d069cad9304c174d08",
+        PKG / "CMakeLists.txt": "162d8b32677733b721153f2bf108d23786f65b3781fec174b8140a07ce241e0e",
+        PKG / "package.xml": "e72080423b4e8c79323b19660bd9bd8e4cd47a60251a392ac109f85535f8285e",
     }
     for item in manifest["files"]:
         path = ROOT / item["destination"]
@@ -120,7 +120,8 @@ def test_sensors_world_and_installs():
         assert "ros_topic_name: " + topic + "\n" in bridge
         assert "gz_topic_name: " + topic + "\n" in bridge
     assert bridge.count("direction: ROS_TO_GZ") == 1
-    assert bridge.count("direction: GZ_TO_ROS") == 7
+    assert bridge.count("direction: GZ_TO_ROS") == 8
+    assert "ros_topic_name: /camera/camera_info\n" in bridge
     assert "ros_topic_name: /ground_truth/odom\n" in bridge
     ground_truth = model.find("plugin[@name='gz::sim::systems::OdometryPublisher']")
     assert ground_truth.findtext("odom_frame") == "world"

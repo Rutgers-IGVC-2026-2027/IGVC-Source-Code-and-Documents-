@@ -4,7 +4,6 @@ import json
 import math
 import os
 import tempfile
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
@@ -22,6 +21,9 @@ from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
+
+from igvc_rl.ros.simulation_description import visualization_description
 
 
 def _resources():
@@ -36,24 +38,6 @@ def _resources():
     if not (description / "igvc_robot.sdf").is_file():
         raise FileNotFoundError("Robot description missing; build/install the complete repository")
     return share, description
-
-
-def _lidar_transform_arguments(description):
-    model = ET.parse(description / "igvc_robot.sdf").getroot().find("model")
-    base = model.find("link[@name='base_link']")
-    lidar = base.find("sensor[@type='gpu_lidar']")
-    pose = lidar.findtext("pose").split()
-    if len(pose) != 6:
-        raise ValueError("LiDAR pose must contain x y z roll pitch yaw")
-    arguments = []
-    for name, value in zip(("x", "y", "z", "roll", "pitch", "yaw"), pose):
-        arguments.extend(["--" + name, value])
-    return arguments + [
-        "--frame-id",
-        base.get("name"),
-        "--child-frame-id",
-        lidar.findtext("gz_frame_id"),
-    ]
 
 
 def _launch(context):
@@ -139,13 +123,25 @@ def _launch(context):
         parameters=[{"config_file": str(share / "config/robot_bridge.yaml"), "use_sim_time": True}],
         output="screen",
     )
-    # SDF sensor pose is relative to base_link; the world pose comes from Gazebo TF.
-    lidar_transform = Node(
-        package="tf2_ros",
-        executable="static_transform_publisher",
-        name="lidar_static_transform",
-        arguments=_lidar_transform_arguments(description),
-        parameters=[{"use_sim_time": True}],
+    # Gazebo owns world -> base_link. RSP owns all links below base_link.
+    robot_state = Node(
+        package="robot_state_publisher",
+        executable="robot_state_publisher",
+        name="robot_state_publisher",
+        parameters=[{
+            "use_sim_time": True,
+            "robot_description": ParameterValue(
+                visualization_description(description / "igvc_robot.urdf.xacro"), value_type=str
+            ),
+        }],
+        output="screen",
+    )
+    white_lines = Node(
+        package="igvc_blender_course",
+        executable="white_line_detector.py",
+        name="white_line_detector",
+        parameters=[LaunchConfiguration("white_line_config"), {"use_sim_time": True}],
+        condition=IfCondition(LaunchConfiguration("white_lines")),
         output="screen",
     )
     rviz = Node(
@@ -223,7 +219,8 @@ def _launch(context):
         sim,
         spawn,
         bridge,
-        lidar_transform,
+        robot_state,
+        white_lines,
         rviz,
         obstacles,
         *side_bridge,
@@ -237,7 +234,7 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "rviz",
                 default_value="false",
-                description="Open RViz2 with the 3D LiDAR display",
+                description="Open RViz2 with perception, robot model and planned path layers",
             ),
             DeclareLaunchArgument(
                 "navigation",
@@ -257,6 +254,11 @@ def generate_launch_description():
             DeclareLaunchArgument(
                 "obstacle_config",
                 default_value=str(_resources()[0] / "config/obstacle_detector.yaml"),
+            ),
+            DeclareLaunchArgument("white_lines", default_value="true"),
+            DeclareLaunchArgument(
+                "white_line_config",
+                default_value=str(_resources()[0] / "config/white_line_detector.yaml"),
             ),
             DeclareLaunchArgument("headless_rendering", default_value="true"),
             DeclareLaunchArgument("ramp", default_value="false"),
