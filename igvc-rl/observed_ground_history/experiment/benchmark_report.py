@@ -7,6 +7,7 @@ import math
 import re
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import matplotlib
 
@@ -64,46 +65,9 @@ def video_export(source, stamps_file, target, scratch):
     if not stamps or any(b <= a for a, b in zip(stamps, stamps[1:])):
         raise ValueError("strictly increasing native camera timestamps required")
     scratch.mkdir(parents=True, exist_ok=True)
-    subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(source), str(scratch / "frame-%06d.png")],
-        check=True,
-    )
-    images = sorted(scratch.glob("frame-*.png"))
-    if len(images) != len(stamps):
-        raise ValueError(f"native frames {len(images)} != stamps {len(stamps)}")
-    # ASSUMPTION (FFmpeg time base): round cumulative offsets to microseconds to avoid per-frame truncation drift.
-    ticks = [round((t - stamps[0]) * 1_000_000) for t in stamps]
-    timing = scratch / "timing.ffconcat"
-    with timing.open("w") as f:
-        f.write("ffconcat version 1.0\n")
-        for i, path in enumerate(images):
-            f.write(f"file '{path.resolve()}'\noption framerate 1000\n")
-            if i + 1 < len(stamps):
-                f.write(f"duration {(ticks[i + 1] - ticks[i]) / 1_000_000:.6f}\n")
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-y",
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            str(timing),
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-fps_mode",
-            "vfr",
-            "-video_track_timescale",
-            "1000000",
-            str(target),
-        ],
-        check=True,
-    )
+    # Never read frames left by another export of the same attempt.
+    with TemporaryDirectory(prefix="video-export-", dir=scratch) as frame_directory:
+        _encode_stamped_frames(source, stamps, target, Path(frame_directory))
     info = json.loads(
         subprocess.check_output(
             [
@@ -152,6 +116,49 @@ def video_export(source, stamps_file, target, scratch):
         maximum_timestamp_error_s=error,
         export=info,
         timing="Native frames; VFR follows simulation stamps with millisecond quantization; no interpolated frames.",
+    )
+
+
+def _encode_stamped_frames(source, stamps, target, scratch):
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(source), str(scratch / "frame-%06d.png")],
+        check=True,
+    )
+    images = sorted(scratch.glob("frame-*.png"))
+    if len(images) != len(stamps):
+        raise ValueError(f"native frames {len(images)} != stamps {len(stamps)}")
+    # ASSUMPTION (FFmpeg time base): round cumulative offsets to microseconds to avoid per-frame truncation drift.
+    ticks = [round((t - stamps[0]) * 1_000_000) for t in stamps]
+    timing = scratch / "timing.ffconcat"
+    with timing.open("w") as f:
+        f.write("ffconcat version 1.0\n")
+        for i, path in enumerate(images):
+            f.write(f"file '{path.resolve()}'\noption framerate 1000\n")
+            if i + 1 < len(stamps):
+                f.write(f"duration {(ticks[i + 1] - ticks[i]) / 1_000_000:.6f}\n")
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(timing),
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-fps_mode",
+            "vfr",
+            "-video_track_timescale",
+            "1000000",
+            str(target),
+        ],
+        check=True,
     )
 
 
