@@ -93,15 +93,17 @@ def final_rest_event(samples):
 
 
 def latency_metrics(telemetry, end_wall):
-    rows = [r for r in telemetry if r.get("state") == "control"]
+    # The executor records end_wall before stopping the children, so the
+    # retained JSONL can contain publications outside the measured capture.
+    capture = []
+    for row in telemetry:
+        stamp = row["diag"].get("publish_wall", row["wall"] + row["compute_ms"] / 1000)
+        if stamp <= end_wall:
+            capture.append((row, stamp))
+    rows = [r for r, _ in capture if r.get("state") == "control"]
     # ASSUMPTION (active command-age window): count every publication after the first control row, including waiting-state zeros.
     active_start = rows[0]["wall"] if rows else math.inf
-    published = [
-        r["diag"].get("publish_wall", r["wall"] + r["compute_ms"] / 1000)
-        for r in telemetry
-        if r["wall"] >= active_start
-    ]
-    published = [t for t in published if t <= end_wall]
+    published = [t for r, t in capture if r["wall"] >= active_start]
     holds = [b - a for a, b in zip(published, published[1:])]
     if published:
         holds.append(max(0.0, end_wall - published[-1]))
