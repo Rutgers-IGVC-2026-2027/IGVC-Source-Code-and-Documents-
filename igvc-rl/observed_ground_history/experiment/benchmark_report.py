@@ -39,12 +39,19 @@ def repeatability(traces):
     """Compare world trajectories at common simulation offsets, without registration."""
     if len(traces) < 2 or any(len(t) < 2 for t in traces):
         return dict(valid=False)
-    duration = min(t[-1, 0] - t[0, 0] for t in traces)
-    # ASSUMPTION (report sampling): compare at 0.1 s offsets over shared measured duration.
+    times = [t[:, 0] - t[0, 0] for t in traces]
+    if any(not np.isfinite(time).all() or np.any(np.diff(time) <= 0) for time in times):
+        return dict(valid=False, reason="trace timestamps must be finite and strictly increasing")
+    if any(not np.isfinite(t[:, 1:3]).all() for t in traces):
+        return dict(valid=False, reason="trace positions must be finite")
+    duration = min(time[-1] for time in times)
+    # Compare at 0.1 s offsets and at the last common instant. Short captures
+    # still contribute both their initial and final positions.
     offsets = np.arange(0, duration, 0.1)
+    offsets = np.append(offsets[offsets < duration], duration)
     paths = [
-        np.column_stack([np.interp(offsets, t[:, 0] - t[0, 0], t[:, k]) for k in (1, 2)])
-        for t in traces
+        np.column_stack([np.interp(offsets, time, t[:, k]) for k in (1, 2)])
+        for t, time in zip(traces, times, strict=True)
     ]
     pairs = [np.linalg.norm(a - b, axis=1) for i, a in enumerate(paths) for b in paths[i + 1 :]]
     return dict(
