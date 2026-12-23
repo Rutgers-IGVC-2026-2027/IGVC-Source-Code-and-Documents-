@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build motor_driver",
+      "type": "shell",
+      "command": "source /opt/ros/jazzy/setup.bash && make",
+      "options": {"shell": {"executable": "/bin/bash", "args": ["-c"]}},
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Test motor_driver",
+      "type": "shell",
+      "command": "source /opt/ros/jazzy/setup.bash && make test",
+      "options": {"shell": {"executable": "/bin/bash", "args": ["-c"]}},
+      "group": "test",
+      "problemMatcher": ["$gcc"]
+    }
+  ]
+}

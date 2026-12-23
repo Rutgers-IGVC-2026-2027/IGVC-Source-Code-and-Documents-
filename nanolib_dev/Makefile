@@ -1,35 +1,19 @@
-CXX := /usr/bin/g++
+.PHONY: all build test check connection_test encoder_test interactive_velocity_test motor_response_test hardware_interface_test motoManagerTest
 
-NANOLIB_SDK ?= $(HOME)/nanolib/NanoLib_cpp_1.4.3/nanolib_cpp_linux_1.4.3/nanotec_nanolib
-NANOLIB_INCLUDE ?= $(NANOLIB_SDK)/inc
-NANOLIB_LIB ?= /usr/local/lib/nanotec
+all: build
 
-CPPFLAGS := -I$(NANOLIB_INCLUDE)
-CXXFLAGS := -std=c++17 -O0 -g3 -Wall -Wextra -pthread
-LDFLAGS := -L$(NANOLIB_LIB) -Wl,-rpath,$(NANOLIB_LIB)
-LDLIBS := -lnanolib -ldl -lstdc++fs -pthread
+build:
+	colcon build --base-paths motor_driver --packages-select motor_driver --cmake-args -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
 
-TARGETS := encoder_test sensorless_velocity_test
+test: build
+	bash -c 'source install/setup.bash && colcon test --packages-select motor_driver --event-handlers console_direct+ && colcon test-result --verbose'
 
-.PHONY: all clean check
+check: test
 
-all: check $(TARGETS)
+connection_test encoder_test interactive_velocity_test motor_response_test: build
+	@echo "Run build/motor_driver/$@ or source install/setup.bash and use ros2 run motor_driver $@."
 
-check:
-	@test -f "$(NANOLIB_INCLUDE)/accessor_factory.hpp" || (echo "NanoLib headers not found at $(NANOLIB_INCLUDE)"; echo "Edit NANOLIB_SDK in this Makefile if your SDK is elsewhere."; exit 1)
-	@test -f "$(NANOLIB_LIB)/libnanolib.so" || (echo "libnanolib.so not found at $(NANOLIB_LIB)"; exit 1)
+hardware_interface_test: test
 
-$(TARGETS): %: %.cpp | check
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@ $(LDFLAGS) $(LDLIBS)
-
-clean:
-	rm -f $(TARGETS)
-
-motoManagerTest: motoManagerTest.cpp motorManager.cpp motorManager.hpp
-	/usr/bin/g++ -std=c++17 -O0 -g3 -Wall -Wextra -pthread \
-	-I/home/igvc/nanolib/NanoLib_cpp_1.4.3/nanolib_cpp_linux_1.4.3/nanotec_nanolib/inc \
-	motorManager.cpp motoManagerTest.cpp \
-	-L/usr/local/lib/nanotec \
-	-Wl,-rpath,/usr/local/lib/nanotec \
-	-lnanolib -ldl -lstdc++fs -pthread \
-	-o motoManagerTest
+# Compatibility for the old misspelled build target; executable is now connection_test.
+motoManagerTest: connection_test

@@ -1,0 +1,7 @@
+<library path="c5e_hardware_interface">
+  <class name="motor_driver/C5eHardwareInterface"
+         type="motor_driver::C5eHardwareInterface"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Two C5-E wheel drives with serial-based USB discovery and SI wheel interfaces.</description>
+  </class>
+</library>

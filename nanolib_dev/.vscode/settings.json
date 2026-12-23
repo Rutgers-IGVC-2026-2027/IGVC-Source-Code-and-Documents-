@@ -1,0 +1,6 @@
+{
+  "C_Cpp.default.compileCommands": "${workspaceFolder}/build/motor_driver/compile_commands.json",
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.compilerPath": "/usr/bin/g++",
+  "cmake.sourceDirectory": "/home/igvc/IGVC-Source-Code-and-Documents-/nanolib_dev/motor_driver"
+}
