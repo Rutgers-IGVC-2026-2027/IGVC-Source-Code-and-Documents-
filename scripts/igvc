@@ -1,0 +1,265 @@
+#!/usr/bin/env bash
+set -eo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+if [[ ${IGVC_ROOT:-} != "$root" ]]; then
+  # shellcheck source=../env/igvc.bash
+  source "$root/env/igvc.bash"
+fi
+set -u
+
+fail() { echo "igvc: $*" >&2; exit 1; }
+usage() {
+  cat <<'HELP'
+igvc <command> --help
+
+  status    Check this checkout, ROS domain and running programs
+  hw        List devices or check a live stream or controller
+  record    Find, inspect or replay a saved ROS recording
+  benchmark Prepare matched courses for a planner comparison
+  compare   Read a planner report by course, crossing and stop
+  run       Start a simulation, viewer or camera in this terminal
+  kill      Show simulator processes and confirm one exact PID
+  build     Build one part of the workspace
+  test      Run its tests
+  doctor    Find missing tools and packages
+  cd        Change folders in Bash
+  path      Print a folder location
+  env       Show workspace settings
+
+Start with igvc status. Stop your foreground task with Ctrl-C.
+HELP
+}
+
+help_for() {
+  case "$1" in
+    path|cd) echo "Choices: root rl motors psp config ros sim cameras rec" ;;
+    hw) echo "Choices: devices control cameras motors encoders"
+        echo "cameras [both|oak|d435] [--save PATH] checks live streams."
+        echo "motors [left|right|seq] and encoders [left|right] access real hardware." ;;
+    record) echo "Choices: list info play"
+            echo "igvc record list shows locations. Use igvc record info PATH before play PATH." ;;
+    kill) echo "igvc kill [PID]   Only your exact simulator or viewer process. Confirm before stopping." ;;
+    benchmark)
+      echo "Choices: primary patterns scatter diagnostic"
+      echo "igvc benchmark primary OUTPUT   Freeze two fixed courses for all planners."
+      echo "igvc benchmark patterns OUTPUT --seed N   Change the obstacle groups."
+      echo "igvc benchmark scatter OUTPUT --seed N    Randomize individual drums on bends."
+      echo "igvc benchmark diagnostic OUTPUT          Rebuild the ten November cases."
+      echo "Use a new output folder. These commands prepare inputs only." ;;
+    compare) echo "igvc compare REPORT_DIRECTORY   Read attempt-results.json from one benchmark." ;;
+    build) echo "Choices: motors sim terrain terrain-ros cameras all"
+           echo "all builds motors, sim and portable terrain. Source env/igvc.bash again after building." ;;
+    test) echo "Choices: motors terrain rl all" ;;
+    run) echo "Choices: sim rviz course obstacles pov astar terrain cameras cameras-sample motors-mock"
+         echo "astar follows a saved map. cameras uses real devices. cameras-sample replays a bag." ;;
+    status|doctor|env) usage ;;
+    *) fail "unknown command '$1'. Try igvc --help." ;;
+  esac
+}
+
+folder() {
+  case "$1" in
+    root) echo "$root" ;;
+    rl) echo "$IGVC_RL" ;;
+    motors) echo "$IGVC_MOTORS" ;;
+    psp) echo "$IGVC_PSP" ;;
+    config) echo "$IGVC_CONFIG" ;;
+    ros) echo "$IGVC_ROS_WS" ;;
+    sim) echo "$IGVC_RL/sim/gazebo/igvc_blender_course" ;;
+    cameras) echo "$IGVC_CAMERAS" ;;
+    rec) echo "$IGVC_RECORDINGS" ;;
+    *) fail "unknown folder '$1'. Try igvc path --help." ;;
+  esac
+}
+
+devices() {
+  echo "Device files only. Check camera data with igvc hw cameras."
+  local dev
+  for dev in /dev/serial/by-id/* /dev/video* /dev/input/js*; do
+    if [[ -e $dev ]]; then ls -l "$dev"; fi
+  done
+  if command -v lsusb >/dev/null; then lsusb; fi
+  if command -v ip >/dev/null; then ip -brief link show type can; fi
+  if command -v bluetoothctl >/dev/null; then bluetoothctl show; fi
+}
+
+doctor() {
+  local tool pkg missing=0
+  for tool in git colcon ros2 python3 cmake make; do
+    command -v "$tool" || { echo "Missing $tool"; missing=1; }
+  done
+  echo "Groups for this user (check input, dialout and video)"
+  id -nG
+  if command -v ros2 >/dev/null; then
+    for pkg in igvc_blender_course motor_driver terrain_analysis igvc_cameras; do
+      ros2 pkg prefix "$pkg" || missing=1
+    done
+  fi
+  "${python}" -c 'import igvc_rl, shapely, pytest' || missing=1
+  return "$missing"
+}
+
+isolated() {
+  [[ ${ROS_DOMAIN_ID:-0} =~ ^[1-9][0-9]*$ ]] || fail "Choose an unused nonzero ROS_DOMAIN_ID for this session."
+  export GZ_PARTITION="igvc-$ROS_DOMAIN_ID"
+  export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+}
+
+record() {
+  local action=$1 bag=${2:-} dir found=0
+  case "$action" in
+    list)
+      for dir in "$IGVC_ROS_WS/camera_samples" "$IGVC_RECORDINGS"; do
+        [[ -d $dir ]] || continue
+        while IFS= read -r -d '' file; do
+          printf 'igvc record info %q\n' "${file%/metadata.yaml}"
+          found=1
+        done < <(find -L "$dir" -name raw -prune -o -name metadata.yaml -type f -print0)
+      done
+      (( found )) || fail "No recordings found in $IGVC_RECORDINGS or $IGVC_ROS_WS/camera_samples."
+      ;;
+    info|play)
+      [[ -n $bag && -f $bag/metadata.yaml ]] || fail "Choose a recording with igvc record list."
+      if [[ $action == play ]]; then isolated; fi
+      exec ros2 bag "$action" "$bag" ;;
+    *) fail "Try igvc record --help." ;;
+  esac
+}
+
+hardware() {
+  local sub=$1
+  shift
+  case "$sub" in
+    devices) devices ;;
+    control) ros2 control list_controllers; ros2 control list_hardware_interfaces ;;
+    cameras)
+      case "${1:-}" in both|oak|d435) set -- --camera "$@" ;; esac
+      exec ros2 run igvc_cameras check_streams "$@" ;;
+    motors|encoders)
+      local answer exe=connection_test
+      if [[ $sub == encoders ]]; then exe=encoder_test; fi
+      case "${1:-}" in
+        left|right) set -- "--$1" "${@:2}" ;;
+        seq) set -- --sequential ;;
+      esac
+      printf 'This runs %s on real motor hardware. Continue? [y/N] ' "$exe"
+      read -r answer || return 1
+      [[ $answer == y || $answer == Y ]] || return 0
+      exec ros2 run motor_driver "$exe" "$@" ;;
+    *) fail "Try igvc hw --help." ;;
+  esac
+}
+
+launch() {
+  local mode=$1 pkg=igvc_blender_course file=$1
+  shift
+  if [[ $mode != cameras ]]; then isolated; fi
+  case "$mode" in
+    sim) file=robot_sim ;;
+    rviz|course|obstacles) ;;
+    pov) file=vehicle_pov ;;
+    astar) file=astar_controller ;;
+    terrain) pkg=terrain_analysis; file=terrain_analysis ;;
+    cameras)
+      pkg=igvc_cameras
+      case "${1:-}" in
+        oak) shift; set -- d435:=false "$@" ;;
+        d435) shift; set -- oak:=false "$@" ;;
+        both) shift ;;
+      esac ;;
+    cameras-sample) record play "$IGVC_ROS_WS/camera_samples/usb_cameras" ;;
+    motors-mock)
+      (( $# == 0 )) || fail "Mock mode takes no launch overrides."
+      exec ros2 launch motor_driver motor_driver.launch.py use_mock_hardware:=true allow_motion:=false ;;
+    *) fail "Try igvc run --help." ;;
+  esac
+  exec ros2 launch "$pkg" "$file.launch.py" "$@"
+}
+
+build() {
+  case "$1" in
+    motors) make -C "$IGVC_MOTORS" ;;
+    sim) (cd "$IGVC_RL" && colcon build --base-paths sim/gazebo/igvc_blender_course --packages-select igvc_blender_course) ;;
+    terrain) cmake -S "$terrain" -B "$terrain/build-portable" -DCMAKE_BUILD_TYPE=Release
+             cmake --build "$terrain/build-portable" -j ;;
+    terrain-ros) (cd "$IGVC_RL" && colcon build --base-paths ros2/terrain_analysis --packages-select terrain_analysis) ;;
+    cameras) (cd "$IGVC_ROS_WS" && colcon build --packages-select igvc_cameras) ;;
+    all) build motors; build sim; build terrain ;;
+    *) fail "Try igvc build --help." ;;
+  esac
+}
+
+run_tests() {
+  case "$1" in
+    motors) make -C "$IGVC_MOTORS" test ;;
+    rl) (cd "$IGVC_RL" && "$python" -m pytest -q) ;;
+    terrain) "$terrain/build-portable/terrain_core_tests" ;;
+    all) run_tests motors; run_tests terrain; run_tests rl ;;
+    *) fail "Try igvc test --help." ;;
+  esac
+}
+
+sim_processes() {
+  ps -U "$(id -un)" -o pid=,comm= | awk '{name=$2; sub(/^.*\//,"",name); if (name ~ /^(gz|gz-sim-server|gz-sim-gui|gzserver|gzclient|rviz2)$/) print $1, name}'
+}
+
+stop_sim() {
+  local pid=${1:-} info answer
+  if [[ -z $pid ]]; then
+    echo "Choose a simulator PID below with igvc kill PID. Use Ctrl-C for launch groups."
+    sim_processes
+    return
+  fi
+  [[ $pid =~ ^[1-9][0-9]*$ && $# == 1 ]] || fail "Specify one numeric simulator PID."
+  grep -q "^$pid " < <(sim_processes) || fail "No matching simulator or viewer for this user."
+  info=$(ps -p "$pid" -o uid=,lstart=,args=) || fail "Process ended."
+  printf '%s\nStop PID %s? [y/N] ' "$info" "$pid"
+  read -r answer || return 1
+  [[ $answer == y || $answer == Y ]] || return 0
+  [[ $(ps -p "$pid" -o uid=,lstart=,args=) == "$info" ]] || fail "Process changed."
+  kill -TERM "$pid"
+}
+
+cmd=${1:-help}
+if (( $# )); then shift; fi
+for arg in "$@"; do
+  case "$arg" in -h|--help|help) help_for "$cmd"; exit 0 ;; esac
+done
+terrain="$IGVC_RL/ros2/terrain_analysis"
+python="$IGVC_RL/.venv/bin/python"
+if [[ ! -x $python ]]; then python=python3; fi
+case "$cmd" in
+  help|-h|--help|cli) usage ;;
+  path|cd) folder "${1:-root}" ;;
+  env) env | grep -E '^(IGVC_(ROOT|RL|MOTORS|PSP|CONFIG|ROS_WS|RECORDINGS|CAMERAS)=|ROS_DOMAIN_ID=|ROS_DISTRO=|PYTHONPATH=|AMENT_PREFIX_PATH=)' | sort ;;
+  status)
+    git -C "$root" status --short --branch | awk 'NR==1 {print} END {print NR-1, "changed paths"}'
+    git -C "$root" log -1 --oneline
+    echo "ROS ${ROS_DISTRO:-not loaded}, domain ${ROS_DOMAIN_ID:-0}. Disk free: $(df -h "$HOME" | awk 'END {print $4}')"
+    echo "Matching processes (check data separately with igvc hw cameras)"
+    pgrep -l '^gz$|gzserver|gz sim|rviz2|ros2_control|motor_driver|realsense|depthai|astar_controller|terrain_analysis' || echo "None found"
+    echo "Devices: igvc hw devices    Saved data: igvc record list" ;;
+  doctor) doctor ;;
+  kill) stop_sim "$@" ;;
+  benchmark)
+    if (( $# < 2 )); then help_for benchmark; exit 1; fi
+    suite=$1 output=$2
+    shift 2
+    case "$suite" in
+      primary|diagnostic) (( ! $# )) || fail "This suite uses fixed seeds." ;;
+      patterns|scatter) [[ $# == 2 && $1 == --seed ]] || fail "Supply --seed N." ;;
+      *) fail "Try igvc benchmark --help." ;;
+    esac
+    exec "$python" "$IGVC_RL/observed_ground_history/experiment/benchmark_suite.py" --suite "$suite" --output "$output" "$@" ;;
+  run|launch|hw|record|compare|build|test)
+    if (( ! $# )); then help_for "$cmd"; exit 0; fi
+    case "$cmd" in
+      run|launch) launch "$@" ;;
+      hw) hardware "$@" ;;
+      compare) exec python3 "$root/scripts/compare.py" "$@" ;;
+      test) run_tests "$1" ;;
+      build) build "$1" ;;
+      record) record "$@" ;;
+    esac ;;
+  *) fail "unknown command '$cmd'. Try igvc --help." ;;
+esac

@@ -1,6 +1,7 @@
 """Serial native Gazebo executor with ordinary public inputs and owned teardown."""
 
 import argparse
+import hashlib
 import json
 import os
 import signal
@@ -135,7 +136,6 @@ def run_attempt(
         if attempt["planner"] == "cmu_observed":
             if cmu_install is None or cmu_paths is None:
                 raise ValueError("genuine CMU install and path assets required")
-            # The normal ROS overlay is sourced by the caller; this launch contains only terrainAnalysis and localPlanner.
             spawn(
                 "cmu",
                 [
@@ -217,11 +217,6 @@ def run_attempt(
                         break
                 else:
                     finished_since = None
-                if row["clock"] is not None and row["diag"].get("finish_tracker", {}).get(
-                    "invalidated"
-                ):
-                    # Diagnostic invalidation is retained; the same controller stop behavior remains active.
-                    pass
             time.sleep(0.20)
     except KeyboardInterrupt:
         status = "interrupted"
@@ -258,7 +253,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--fixture", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
-    p.add_argument("--manifest", default="smoke-manifest.json")
+    p.add_argument(
+        "--manifest",
+        choices=("manifest.json", "smoke-manifest.json"),
+        default="smoke-manifest.json",
+    )
     p.add_argument("--domain", type=int, required=True)
     p.add_argument("--cmu-install", type=Path)
     p.add_argument("--cmu-paths", type=Path)
@@ -268,31 +267,56 @@ def main():
     p.add_argument("--attempt", help="Run one scheduled ID for development verification")
     p.add_argument("--development-seconds", type=float)
     a = p.parse_args()
-    a.output.mkdir(parents=True, exist_ok=False)
-    from benchmark_suite import verify
+    from benchmark_suite import baseline_attempts, verify
 
+    a.fixture = a.fixture.resolve()
+    a.output = a.output.resolve()
     verify(a.fixture)
     manifest = json.loads((a.fixture / a.manifest).read_text())
     attempts = manifest["attempts"]
+    if not attempts:
+        p.error("The selected schedule contains no attempts.")
     if a.baseline_repeats:
-        base = next(x for x in attempts if x["planner"] == "sampling_full")
-        attempts = [
-            dict(
-                base,
-                id=f"baseline-repeat-{i + 1}",
-                repetition=i,
-                simulator_seed=base["simulator_seed"],
-                planner_seed=base["planner_seed"],
-            )
-            for i in range(3)
-        ]
+        attempts = baseline_attempts(attempts)
     if a.attempt:
         attempts = [x for x in attempts if x["id"] == a.attempt]
+        if not attempts:
+            p.error(f"Unknown attempt {a.attempt}")
+    if any(at["planner"] == "cmu_observed" for at in attempts):
+        if not a.cmu_install or not a.cmu_paths:
+            p.error("Source the CMU overlay and supply --cmu-install and --cmu-paths.")
+        a.cmu_install, a.cmu_paths = a.cmu_install.resolve(), a.cmu_paths.resolve()
+        files = json.loads((HERE / "cmu_benchmark/SOURCE.json").read_text())["files"]
+        for item in files:
+            path = Path(item["path"])
+            if path.parent.name == "paths" and path.suffix in (".txt", ".ply"):
+                asset = a.cmu_paths / path.name
+                if (
+                    not asset.is_file()
+                    or hashlib.sha256(asset.read_bytes()).hexdigest() != item["sha256"]
+                ):
+                    p.error(f"Missing or incorrect CMU asset: {asset}")
+        for pkg, exe in (
+            ("terrain_analysis", "terrainAnalysis"),
+            ("local_planner", "localPlanner"),
+        ):
+            prefix = Path(
+                subprocess.check_output(["ros2", "pkg", "prefix", pkg], text=True).strip()
+            ).resolve()
+            if not prefix.is_relative_to(a.cmu_install) or not os.access(
+                prefix / "lib" / pkg / exe, os.X_OK
+            ):
+                p.error(f"Source the expected CMU installation for {pkg}")
+    if a.world_override:
+        a.world_override = a.world_override.resolve()
+    if a.unarmed or a.world_override or a.attempt:
+        attempts = [dict(x, development_only=True) for x in attempts]
     # TEMP (development only): short runs never overwrite or count as the frozen scored schedule.
     if a.development_seconds is not None:
         attempts = [
             dict(x, timeout_s=a.development_seconds, development_only=True) for x in attempts
         ]
+    a.output.mkdir(parents=True, exist_ok=False)
     (a.output / "schedule.json").write_text(
         json.dumps(dict(fixture_sha256=manifest["fixture_sha256"], attempts=attempts), indent=2)
         + "\n"
@@ -309,6 +333,11 @@ def main():
             a.unarmed,
             a.world_override,
         )
+        receipt = json.loads((a.output / attempt["id"] / "execution.json").read_text())
+        if receipt["status"] == "interrupted":
+            raise SystemExit(130)
+        if receipt["status"] == "failed" or not receipt["all_reaped"]:
+            raise SystemExit(f"Execution failed: {attempt['id']}. Inspect execution.json.")
         rows.append(dict(attempt=attempt, result=result))
         (a.output / "results.json").write_text(json.dumps(rows, indent=2) + "\n")
         print(

@@ -1,7 +1,7 @@
 """Benchmark and comparison between unchanged C++ baseline RollingGrid and candidate slope-supported observed terrain.
 
 Uses exact labeled fixture:
-  /home/igvc/recordings/20261104-sensor-integration/occluded-top-exact.csv
+  /home/igvc/recordings/2026-11/04-sensor-fusion-tests/lidar-ground-vs-obstacle-test.csv
 SHA256: 56ac2c2fb63152fde9daee634166be5b62f5d3845a4669c525cfebd4b84c8c87
 Row count: 200,000 full points (preserved row ordering)
 
@@ -29,19 +29,16 @@ import csv
 import hashlib
 import json
 import math
-from pathlib import Path
 import time
-from typing import Dict, Any
+from pathlib import Path
+from typing import Any, Dict
 
 import numpy as np
 
 from igvc_rl.planning.observed_terrain import (
     TerrainGridConfig,
-    TerrainSnapshot,
     project_terrain_snapshot,
-    TimestampValidator,
 )
-
 
 EXPECTED_FIXTURE_SHA256 = "56ac2c2fb63152fde9daee634166be5b62f5d3845a4669c525cfebd4b84c8c87"
 
@@ -236,8 +233,8 @@ def run_synthetic_scene_tests(config: TerrainGridConfig) -> Dict[str, Any]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fixture", default="/home/igvc/recordings/20261104-sensor-integration/occluded-top-exact.csv")
-    parser.add_argument("--out-dir", default="/home/igvc/recordings/20261104-sensor-integration/terrain-comparison")
+    parser.add_argument("--fixture", default="/home/igvc/recordings/2026-11/04-sensor-fusion-tests/lidar-ground-vs-obstacle-test.csv")
+    parser.add_argument("--out-dir", default="/home/igvc/recordings/2026-11/04-sensor-fusion-tests/terrain-comparison")
     parser.add_argument("--repeats", type=int, default=30)
     parser.add_argument("--cell-size", type=float, default=0.2)
     parser.add_argument("--grid-width", type=int, default=105)

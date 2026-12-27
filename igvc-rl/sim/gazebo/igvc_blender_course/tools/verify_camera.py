@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-camera_probe.py - ROS 2 Jazzy / Gazebo Harmonic Evidence Probe
+verify_camera.py - Check ROS 2 / Gazebo camera topics and save one test frame
 
 Subscribes to:
   - /clock (rosgraph_msgs/msg/Clock)
@@ -329,14 +329,14 @@ def run_probe(args: argparse.Namespace) -> int:
         import rclpy
         from rclpy.node import Node
         from rclpy.qos import (
-            QoSProfile,
-            ReliabilityPolicy,
             DurabilityPolicy,
             HistoryPolicy,
+            QoSProfile,
+            ReliabilityPolicy,
             qos_profile_sensor_data,
         )
         from rosgraph_msgs.msg import Clock
-        from sensor_msgs.msg import Image, CameraInfo
+        from sensor_msgs.msg import CameraInfo, Image
     except ImportError as e:
         print(f"[camera_probe] FATAL: Failed to import ROS 2 modules ({e}). Sourced /opt/ros/jazzy/setup.bash?", file=sys.stderr)
         # Write failure JSON so downstream caller has structured evidence

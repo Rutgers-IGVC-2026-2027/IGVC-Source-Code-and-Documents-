@@ -1,25 +1,16 @@
-# Observed ground history
+# Compare navigation planners
 
-Simulation controller and evaluator originally retained from two opposite-direction Gazebo courses. The controller consumes camera, LiDAR, GPS, IMU and wheel observations. The evaluator owns the private course, truth and contact streams. The saved-map A* follower is a separate program. The optional learning comparison ran as passive inference in the recorded controller.
+From the team root, source `env/igvc.bash` in Bash. Use the simulation Python environment with NumPy, SciPy, Shapely and the experiment dependencies.
 
-The later [four-planner benchmark](experiment/BENCHMARK.md) compares the preserved sampling behavior with observed A*, A*/MPPI, and native CMU adapters. Its smoke crossings do not establish finish-and-stop or hardware qualification.
+| Question | Prepare the courses |
+| --- | --- |
+| Which planner handles the same two fixed courses? | `igvc benchmark primary runs/primary` |
+| Does it still work when the drum groups change? | `igvc benchmark patterns runs/patterns --seed 600` |
+| Does it depend on alternating sides? | `igvc benchmark scatter runs/scatter --seed 600` |
+| Which individual obstacle causes trouble? | `igvc benchmark diagnostic runs/diagnostic` |
 
-Use Python 3.12, the packages in requirements.txt and a C++17 compiler. From this directory, build the rollout kernel in a task-owned copy:
+Choose fresh output directories. Each set uses the same cases for all four planners. The primary pair uses two synthetic layouts in opposite directions. Scatter places one drum per third of each marked bend. Use a new seed after tuning. Keep these results separate.
 
-```sh
-c++ -O3 -std=c++17 -fPIC -ffp-contract=off -shared experiment/lane_score.cpp -o experiment/lane_score.so
-python -m pytest -q
-```
+The executor needs Gazebo, ROS Jazzy and the compiled lane scorer. A full comparison also needs the CMU installation and paths. From this directory, use `python3 experiment/benchmark_executor.py --help` for launch options. The default short schedule runs once per planner and case. Select `--manifest manifest.json` for three repetitions.
 
-For exact controller replay, provision the recorded passive weights as `experiment/actor_weights.npz` in the scratch copy. Their SHA-256 is `a09352d7be0d6a72695155c5cf8761f6a4d3e3ea3483d6df44ef1c518cfa9310`. When the weights are absent, the controller runs with passive inference disabled and records that status in telemetry. Generated kernels and model weights stay outside Git.
-
-For an offline course, use a fresh output directory:
-
-```sh
-python experiment/generate_course.py --seed 1012754968 --output course
-python experiment/prepare.py course
-python experiment/public_mission.py course/mission.json public-mission.json
-python experiment/validate_mission_pairs.py public-mission.json --course-mission course/mission.json
-```
-
-On an isolated ROS 2 Jazzy simulation executor, the controller entry point is `python experiment/controller.py public-mission.json telemetry.jsonl --start-signal START`. The campaign harness owns the simulated clock, sensor bridges and start signal. The private course file belongs to the judge.
+Put the executor output under `RUN/smoke`. From this directory run `python3 experiment/benchmark_report.py RUN FIXTURE REPORT PLOTS --revision REVISION`, then `igvc compare REPORT`. Read crossing time, controller stop and measured rest separately. A single development run cannot rank planners. The planar RL test and saved-map demo use different inputs.

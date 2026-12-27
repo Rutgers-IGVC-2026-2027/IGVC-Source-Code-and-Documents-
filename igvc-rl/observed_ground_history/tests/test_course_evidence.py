@@ -1,9 +1,8 @@
 import copy
 
+import course
 import numpy as np
 import pytest
-
-import course
 from diagram_field import make_field, rails
 from diagram_render import _paint
 from judge_run import course_outcomes
@@ -25,8 +24,15 @@ def test_published_layout_and_counterexamples(profile, seed):
     assert cert['swept_composite_clearance_lower_bound_m'] > 0 and cert['waypoint_discs_reached'] == 4
     assert truth['generation']['certificate']['certified_continuous_passage_m'] >= 1.524
     assert 480*.3048 <= truth['centerline_length_m'] <= 520*.3048
-    assert not truth['diagram_geometry']['within_nominal_site_envelope']
-    assert truth['diagram_geometry']['site_span_deviation_m'][0] > 0
+    geometry = truth['diagram_geometry']
+    span = np.asarray(geometry['conservative_physical_span_m'])
+    nominal = np.array([120, 100]) * .3048  # 2027 AutoNav II.2, feet to metres
+    assert span.shape == (2,) and np.all(np.isfinite(span) & (span > 0))
+    np.testing.assert_allclose(geometry['nominal_site_span_m'], nominal)
+    np.testing.assert_allclose(geometry['site_span_deviation_m'], span - nominal, atol=1e-12)
+    assert geometry['within_nominal_site_envelope'] == np.all(span <= nominal)
+    assert not geometry['within_nominal_site_envelope']
+    assert geometry['site_span_deviation_m'][0] > 0
     paint = _paint(truth)
     names = {v.get('name') for v in paint.iter('visual')}
     assert not names & {'start_stripe','finish_stripe'}

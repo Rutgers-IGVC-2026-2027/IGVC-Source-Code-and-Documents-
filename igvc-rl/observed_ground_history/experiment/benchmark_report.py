@@ -14,6 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from benchmark_score import final_rest_event, latency_metrics
+from benchmark_suite import baseline_attempts, verify
 from PIL import Image
 
 PLANNERS = ("sampling_full", "observed_astar", "astar_mppi", "cmu_observed")
@@ -174,13 +175,33 @@ def main():
     p.add_argument("--revision", required=True)
     p.add_argument("--videos", action="store_true")
     a = p.parse_args()
+    full = verify(a.fixture)
+    smoke = read_json(a.fixture / "smoke-manifest.json")
+    manifests = {m["fixture_sha256"]: m for m in (full, smoke)}
     a.output.mkdir(parents=True, exist_ok=True)
     a.visuals.mkdir(parents=True, exist_ok=True)
     rows, runs = [], []
     latency_corrections = {}
     for group in ("baseline-repeats", "smoke"):
-        schedule = read_json(a.input / group / "schedule.json")
-        for attempt in schedule["attempts"]:
+        schedule_path = a.input / group / "schedule.json"
+        if group == "baseline-repeats" and not schedule_path.exists():
+            continue
+        schedule = read_json(schedule_path)
+        if not schedule["attempts"]:
+            raise ValueError(f"Empty schedule in {group}")
+        manifest = manifests.get(schedule["fixture_sha256"])
+        if manifest is None:
+            raise ValueError(f"{group} was run on a different fixture")
+        attempts = schedule["attempts"]
+        if group == "baseline-repeats" and attempts != baseline_attempts(manifest["attempts"]):
+            raise ValueError("Baseline repeats must use the same planner, course and seeds")
+        if group == "smoke" and attempts != manifest["attempts"]:
+            if not all(a.get("development_only") for a in attempts):
+                raise ValueError("Incomplete or modified comparison schedule")
+        cases = {c["id"]: c["sha256"] for c in manifest["cases"]}
+        for attempt in attempts:
+            if cases.get(attempt["case"]) != attempt["case_sha256"]:
+                raise ValueError("Attempt does not match the recorded course")
             directory = a.input / group / attempt["id"]
             if not (directory / "score.json").is_file():
                 rows.append(
@@ -195,6 +216,9 @@ def main():
                 continue
             result = read_json(directory / "score.json")
             execution = read_json(directory / "execution.json")
+            recorded = result.get("diagnostics", result).get("execution")
+            if execution["attempt"] != attempt or recorded != execution:
+                raise ValueError(f"Schedule, execution and score disagree for {directory.name}")
             start = (
                 read_json(directory / "start.json")["wall"]
                 if (directory / "start.json").is_file()
@@ -224,6 +248,17 @@ def main():
             events, rules = result.get("physical_events", {}), result.get("rule_outcomes", {})
             counts_path = directory / "capture/counts.json"
             counts = read_json(counts_path) if counts_path.is_file() else {}
+            valid_capture = bool(
+                execution["armed"]
+                and len(tr) >= 2
+                and control
+                and counts.get("camera", 0) > 0
+                and counts.get("lidar", 0) > 0
+            )
+            if result["status"] == "clean_finish" and (
+                not valid_capture or result.get("elapsed_to_full_body_s") is None
+            ):
+                raise ValueError(f"Missing capture evidence for {directory.name}")
             cmu_log = directory / "cmu.log"
             native_faults = cmu_exit_faults(cmu_log.read_text()) if cmu_log.is_file() else []
             row = dict(
@@ -231,7 +266,9 @@ def main():
                 id=attempt["id"],
                 planner=attempt["planner"],
                 case=attempt["case"],
-                status=result["status"],
+                development_only=attempt.get("development_only", False),
+                status=result["status"] if valid_capture else "invalid_capture",
+                execution_reason=execution["reason"],
                 execution=execution["status"],
                 onboard_terminal_stop=execution["reason"] == "onboard_finished_at_rest",
                 all_reaped=execution["all_reaped"],
@@ -282,6 +319,10 @@ def main():
         w.writerows(rows)
     (a.output / "attempt-results.json").write_text(json.dumps(rows, indent=2) + "\n")
     baseline_runs = [r for r in runs if r[0] == "baseline-repeats"]
+    if len(baseline_runs) != 3 or any(
+        r["status"] == "invalid_capture" for r in rows if r["group"] == "baseline-repeats"
+    ):
+        baseline_runs = []
     repeat = repeatability([r[2] for r in baseline_runs])
     repeat["comparison_window"] = "Full armed capture, including motion after finish."
     finishes = [r[4].get("physical_events", {}).get("full_body_crossing_t") for r in baseline_runs]
@@ -294,9 +335,11 @@ def main():
     )
     (a.output / "repeatability.json").write_text(json.dumps(repeat, indent=2) + "\n")
     cases = list(dict.fromkeys(at["case"] for group, at, *_ in runs if group == "smoke"))
+    if not cases:
+        raise ValueError("No scored attempts. See pending rows in attempt-results.json")
     fig, axes = plt.subplots(
         1,
-        max(1, len(cases)),
+        len(cases),
         figsize=(6 * max(1, len(cases)), 7),
         squeeze=False,
         layout="constrained",
@@ -317,7 +360,7 @@ def main():
                     shown[:, 1],
                     shown[:, 2],
                     c=COLORS[at["planner"]],
-                    label=f"{at['planner']}: {result['status']}",
+                    label=f"{at['planner']}: {result['status'].replace('clean_finish', 'clean crossing')}",
                 )
                 ax.scatter(
                     shown[-1, 1],
@@ -328,8 +371,9 @@ def main():
                 )
         ax.set(aspect="equal", xlabel="World x (m)", ylabel="World y (m)", title=case)
         ax.legend(fontsize=7)
+    label = "Development" if any(row.get("development_only") for row in rows) else "Benchmark"
     fig.suptitle(
-        f"Native Gazebo trajectories | source {a.revision}\nSim/planner seeds 7000 / 8000 | {len(cases)} completed cases\nEvaluator truth through finish or capture end.\nMeasurement plot; not native video.",
+        f"{label} | Native Gazebo trajectories | source {a.revision}\n{len(cases)} cases with recorded results\nEvaluator truth through finish or capture end.\nMeasurement plot; not native video.",
         fontsize=11,
     )
     fig.savefig(a.visuals / "lean-m4-smoke-trajectories.png", dpi=160, bbox_inches="tight")
@@ -363,31 +407,34 @@ def main():
     )
     fig.savefig(a.visuals / "lean-m4-smoke-latency.png", dpi=160, bbox_inches="tight")
     plt.close(fig)
-    fig, axes = plt.subplots(1, 2, figsize=(13, 6), layout="constrained")
-    for i, (group, at, tr, control, _) in enumerate(r for r in runs if r[0] == "baseline-repeats"):
-        if len(tr):
-            axes[0].plot(tr[:, 1], tr[:, 2], label=at["id"])
-        if control:
-            ts = np.array([r["clock"] for r in control])
-            axes[1].plot(ts - ts[0], [r["v"] for r in control], label=at["id"], alpha=0.7)
-    axes[0].set(
-        aspect="equal",
-        xlabel="World x (m)",
-        ylabel="World y (m)",
-        title="Evaluator trajectories; identical seeds",
-    )
-    axes[1].set(
-        xlabel="Simulation offset (s)",
-        ylabel="Published speed (m/s)",
-        title="Unchanged full sampling baseline",
-    )
-    for ax in axes:
-        ax.legend(fontsize=8)
-    fig.suptitle(
-        f"Three native baseline repeats | source {a.revision} | world open_straight-0 | sim 7000 / planner 8000"
-    )
-    fig.savefig(a.visuals / "lean-m4-baseline-repeatability.png", dpi=160, bbox_inches="tight")
-    plt.close(fig)
+    if baseline_runs:
+        fig, axes = plt.subplots(1, 2, figsize=(13, 6), layout="constrained")
+        for i, (group, at, tr, control, _) in enumerate(
+            r for r in runs if r[0] == "baseline-repeats"
+        ):
+            if len(tr):
+                axes[0].plot(tr[:, 1], tr[:, 2], label=at["id"])
+            if control:
+                ts = np.array([r["clock"] for r in control])
+                axes[1].plot(ts - ts[0], [r["v"] for r in control], label=at["id"], alpha=0.7)
+        axes[0].set(
+            aspect="equal",
+            xlabel="World x (m)",
+            ylabel="World y (m)",
+            title="Evaluator trajectories; identical seeds",
+        )
+        axes[1].set(
+            xlabel="Simulation offset (s)",
+            ylabel="Published speed (m/s)",
+            title="Unchanged full sampling baseline",
+        )
+        for ax in axes:
+            ax.legend(fontsize=8)
+        fig.suptitle(
+            f"{len(baseline_runs)} baseline repeats | source {a.revision} | {baseline_runs[0][1]['case']}"
+        )
+        fig.savefig(a.visuals / "lean-m4-baseline-repeatability.png", dpi=160, bbox_inches="tight")
+        plt.close(fig)
     if a.videos:
         videos = []
         for group, at, *_ in runs:

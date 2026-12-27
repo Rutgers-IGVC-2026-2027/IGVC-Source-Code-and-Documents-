@@ -20,7 +20,7 @@ from std_msgs.msg import Header
 from tf2_ros import Buffer, TransformException, TransformListener
 
 from igvc_rl.perception.white_lines import white_lidar_points, white_line_mask
-from igvc_rl.ros.dual_lidar import decode_xyz
+from igvc_rl.ros.point_cloud import decode_xyz
 
 
 def image_rgb(message):

@@ -1,2 +1,4 @@
 # Agent operating instructions stay local at every directory depth.
 AGENTS.md
+# Local archive of retired docs and experiments (history lives in Git).
+archive/

@@ -382,9 +382,7 @@
   },
   "runtime_source_matches_nuc": true,
   "runtime_cleanup": "Verified2026-10-31T17:38:03Z: no attempt-owned Gazebo, controller, recorder or runner processes found after both fast trials",
-  "independent_review_02": "Final report received before commit: no actionable source findings. Reviewed generator/launch/config/test/CMake hashes match current runtime source. Review covers baseline trials through0.60m/s; new0.90m/s trial evidence checked by finalization owner.",
   "fastest_tested_full_course_command_m_s": 0.9,
   "speed_claim": "Fastest tested successful commanded maximum; not maximum possible speed. Controller may slow for curves and goal.",
-  "new_video_verification": "Both fast POV/side pairs encoded with captured simulation timestamps, decoded without errors; ascent/deck/descent side frames and repeat deck POV visually inspected.",
-  "source_review_status": "Independent review complete; parent verified reviewed runtime/test/install hashes and inspected fast-run crossing frames. Git publication status is recorded in the external commit receipt."
+  "new_video_verification": "Both fast POV/side pairs encoded with captured simulation timestamps, decoded without errors; ascent/deck/descent side frames and repeat deck POV visually inspected."
 }
