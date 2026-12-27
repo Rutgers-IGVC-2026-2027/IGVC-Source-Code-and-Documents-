@@ -15,7 +15,7 @@ igvc <command> --help
   status    Check this checkout, ROS domain and running programs
   hw        List devices or check a live stream or controller
   record    Find, inspect or replay a saved ROS recording
-  benchmark Prepare matched courses for a planner comparison
+  benchmark Prepare, run or score a 4-planner comparison
   compare   Read a planner report by course, crossing and stop
   run       Start a simulation, viewer or camera in this terminal
   kill      Show simulator processes and confirm one exact PID
@@ -40,12 +40,15 @@ help_for() {
             echo "igvc record list shows locations. Use igvc record info PATH before play PATH." ;;
     kill) echo "igvc kill [PID]   Only your exact simulator or viewer process. Confirm before stopping." ;;
     benchmark)
-      echo "Choices: primary patterns scatter diagnostic"
-      echo "igvc benchmark primary OUTPUT   Freeze two fixed courses for all planners."
-      echo "igvc benchmark patterns OUTPUT --seed N   Change the obstacle groups."
-      echo "igvc benchmark scatter OUTPUT --seed N    Randomize individual drums on bends."
-      echo "igvc benchmark diagnostic OUTPUT          Rebuild the ten November cases."
-      echo "Use a new output folder. These commands prepare inputs only." ;;
+      echo "Choices: primary patterns scatter diagnostic run report"
+      echo "1. igvc benchmark primary OUTPUT            Freeze two fixed courses for all planners."
+      echo "   igvc benchmark patterns OUTPUT --seed N  Change the obstacle groups."
+      echo "   igvc benchmark scatter OUTPUT --seed N   Randomize individual drums on bends."
+      echo "   igvc benchmark diagnostic OUTPUT         Rebuild the ten November cases."
+      echo "2. igvc benchmark run FIXTURE OUTPUT ...    Run planners in Gazebo on ROS_DOMAIN_ID."
+      echo "3. igvc benchmark report RUN FIXTURE REPORT PLOTS --revision REV"
+      echo "4. igvc compare REPORT                      Read the scored table."
+      echo "Use a new output folder. Pass --help after run or report for all flags." ;;
     compare) echo "igvc compare REPORT_DIRECTORY   Read attempt-results.json from one benchmark." ;;
     build) echo "Choices: motors sim terrain terrain-ros cameras all"
            echo "all builds motors, sim and portable terrain. Source env/igvc.bash again after building." ;;
@@ -222,9 +225,11 @@ stop_sim() {
 
 cmd=${1:-help}
 if (( $# )); then shift; fi
-for arg in "$@"; do
-  case "$arg" in -h|--help|help) help_for "$cmd"; exit 0 ;; esac
-done
+if [[ $cmd != benchmark || ( ${1:-} != run && ${1:-} != report ) ]]; then
+  for arg in "$@"; do
+    case "$arg" in -h|--help|help) help_for "$cmd"; exit 0 ;; esac
+  done
+fi
 terrain="$IGVC_RL/ros2/terrain_analysis"
 python="$IGVC_RL/.venv/bin/python"
 if [[ ! -x $python ]]; then python=python3; fi
@@ -242,15 +247,44 @@ case "$cmd" in
   doctor) doctor ;;
   kill) stop_sim "$@" ;;
   benchmark)
-    if (( $# < 2 )); then help_for benchmark; exit 1; fi
-    suite=$1 output=$2
-    shift 2
+    exp="$IGVC_RL/observed_ground_history/experiment"
+    if (( ! $# )); then help_for benchmark; exit 0; fi
+    suite=$1
+    shift
     case "$suite" in
-      primary|diagnostic) (( ! $# )) || fail "This suite uses fixed seeds." ;;
-      patterns|scatter) [[ $# == 2 && $1 == --seed ]] || fail "Supply --seed N." ;;
+      run)
+        for arg in "$@"; do
+          case "$arg" in -h|--help|help) exec "$python" "$exp/benchmark_executor.py" --help ;; esac
+        done
+        if (( $# < 2 )); then
+          echo "Usage: igvc benchmark run FIXTURE OUTPUT [EXECUTOR_FLAGS...]" >&2
+          echo "Uses ROS_DOMAIN_ID automatically unless --domain N is supplied." >&2
+          exit 2
+        fi
+        fixture=$1 output=$2
+        shift 2
+        has_domain=0
+        for arg in "$@"; do
+          case "$arg" in --domain|--domain=*) has_domain=1 ;; esac
+        done
+        if (( ! has_domain )); then
+          isolated
+          set -- --domain "$ROS_DOMAIN_ID" "$@"
+        fi
+        exec "$python" "$exp/benchmark_executor.py" --fixture "$fixture" --output "$output" "$@" ;;
+      report)
+        exec "$python" "$exp/benchmark_report.py" "$@" ;;
+      primary|diagnostic)
+        if (( $# < 1 )); then help_for benchmark; exit 1; fi
+        output=$1; shift
+        (( ! $# )) || fail "This suite uses fixed seeds." ;;
+      patterns|scatter)
+        if (( $# < 1 )); then help_for benchmark; exit 1; fi
+        output=$1; shift
+        [[ $# == 2 && $1 == --seed ]] || fail "Supply --seed N." ;;
       *) fail "Try igvc benchmark --help." ;;
     esac
-    exec "$python" "$IGVC_RL/observed_ground_history/experiment/benchmark_suite.py" --suite "$suite" --output "$output" "$@" ;;
+    exec "$python" "$exp/benchmark_suite.py" --suite "$suite" --output "$output" "$@" ;;
   run|launch|hw|record|compare|build|test)
     if (( ! $# )); then help_for "$cmd"; exit 0; fi
     case "$cmd" in
