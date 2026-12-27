@@ -180,7 +180,7 @@ build() {
   case "$1" in
     motors) make -C "$IGVC_MOTORS" ;;
     sim) (cd "$IGVC_RL" && colcon build --base-paths sim/gazebo/igvc_blender_course --packages-select igvc_blender_course) ;;
-    terrain) cmake -S "$terrain" -B "$terrain/build-portable" -DCMAKE_BUILD_TYPE=Release
+    terrain) cmake -S "$terrain" -B "$terrain/build-portable" -DCMAKE_BUILD_TYPE=Release -DTERRAIN_ANALYSIS_BUILD_ROS=OFF
              cmake --build "$terrain/build-portable" -j ;;
     terrain-ros) (cd "$IGVC_RL" && colcon build --base-paths ros2/terrain_analysis --packages-select terrain_analysis) ;;
     cameras) (cd "$IGVC_ROS_WS" && colcon build --packages-select igvc_cameras) ;;
@@ -193,7 +193,7 @@ run_tests() {
   case "$1" in
     motors) make -C "$IGVC_MOTORS" test ;;
     rl) (cd "$IGVC_RL" && "$python" -m pytest -q) ;;
-    terrain) "$terrain/build-portable/terrain_core_tests" ;;
+    terrain) ctest --test-dir "$terrain/build-portable" --output-on-failure ;;
     all) run_tests motors; run_tests terrain; run_tests rl ;;
     *) fail "Try igvc test --help." ;;
   esac
